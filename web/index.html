@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030c10">
+  <title>Latticewake — Post-quantum signing for Solana</title>
+  <meta name="description" content="Try a Solana VM transfer signed by two ML-DSA-44 keys. Verify the sender and fee payer, test a modified proof, and replay it locally in LiteSVM.">
+  <meta property="og:title" content="Latticewake — Post-quantum signing for Solana">
+  <meta property="og:description" content="One transfer. A post-quantum signature from each signer. Try it in the browser.">
+  <meta property="og:image" content="https://latticewake.ruddychutney32.chatgpt.site/summit.png">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/summit.png" as="image">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#lab">Skip to signing lab</a>
+  <header>
+    <div class="wrap nav-wrap">
+      <a class="brand" href="#overview"><img src="/mark.svg" alt="">Latticewake</a>
+      <nav id="nav" aria-label="Main">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#lab">Signing lab</a>
+        <a href="#protocol">Protocol</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn github" data-github title="AbraHamAHamster on GitHub" href="https://github.com/AbraHamAHamster?tab=repositories" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.09 1.78 1.2 1.78 1.2 1.03 1.79 2.72 1.27 3.38.97.11-.75.41-1.27.75-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.07 11.07 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+        GitHub
+      </a>
+      <button class="icon-btn menu" aria-expanded="false" aria-label="Menu" aria-controls="nav"><i data-lucide="menu"></i><i data-lucide="x"></i></button>
+    </div>
+  </header>
+  <main>
+    <section id="overview" aria-labelledby="title">
+      <div class="hero">
+        <div class="landscape"></div>
+        <div class="wrap hero-copy">
+          <div class="overline"><span class="beacon"></span>Solana VM sandbox</div>
+          <h1 id="title">Post-quantum<br>signing for <span>Solana.</span></h1>
+          <p>Every transfer needs two ML-DSA-44 signatures. One from the sender, one from the fee payer.</p>
+          <div class="actions">
+            <a class="btn primary" href="#lab"><i data-lucide="terminal"></i>Launch signing lab</a>
+            <a class="btn secondary" href="#protocol"><i data-lucide="book-open"></i>Read the protocol</a>
+          </div>
+        </div>
+      </div>
+      <div class="rail">
+        <dl class="wrap stats">
+          <div><dt><i data-lucide="fingerprint"></i>Signature scheme</dt><dd>ML-DSA-44</dd></div>
+          <div><dt><i data-lucide="users-round"></i>Required signers</dt><dd>2 of 2</dd></div>
+          <div><dt><i data-lucide="binary"></i>Per signature</dt><dd>2,420 bytes</dd></div>
+          <div><dt><i data-lucide="cpu"></i>Execution engine</dt><dd>LiteSVM</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap section" id="lab" aria-labelledby="lab-title">
+      <div class="section-head">
+        <div>
+          <h2 id="lab-title">Signing lab</h2>
+          <p>Sign a test transfer in your browser. Keys stay on this device.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Lab mode">
+          <button id="sign-mode" aria-pressed="true">Sign transfer</button>
+          <button id="verify-mode" aria-pressed="false">Verify file</button>
+        </div>
+      </div>
+      <div class="workbench">
+        <div class="composer">
+          <form id="composer">
+            <div class="row">
+              <label for="amount">Transfer amount</label>
+              <button class="text-btn" id="refresh" type="button"><i data-lucide="rotate-ccw"></i>New keys</button>
+            </div>
+            <div class="amount-wrap">
+              <input id="amount" value="0.25" maxlength="12" inputmode="decimal" autocomplete="off" aria-describedby="amount-hint" required>
+              <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h19l-3.5 4H.5zM.5 10h19l3.5 4H4zM4 16h19l-3.5 4H.5z"/></svg>SOL</span>
+            </div>
+            <small id="amount-hint">Up to 1 test SOL per transfer</small>
+            <div class="accounts">
+              <div class="row"><span><i data-lucide="user-round"></i>Sender</span><code id="sender-addr"></code></div>
+              <div class="row"><span><i data-lucide="wallet"></i>Fee payer</span><code id="feePayer-addr"></code></div>
+              <div class="row"><span><i data-lucide="download"></i>Recipient</span><code id="recipient-addr"></code></div>
+            </div>
+            <button type="submit" id="sign" class="btn primary wide"><i data-lucide="pen-line"></i>Sign &amp; verify</button>
+          </form>
+          <div id="importer" hidden>
+            <h3>Verify a saved proof</h3>
+            <p>Choose a Latticewake JSON file. The verifier rebuilds the message and checks all four signatures locally.</p>
+            <label class="file-box" for="proof-file">
+              <i data-lucide="file-up"></i><strong id="file-name">Choose JSON file</strong>
+              <small>Maximum file size 24 KiB</small>
+              <input type="file" id="proof-file" accept=".json,application/json">
+            </label>
+          </div>
+          <div id="problem" role="alert"></div>
+        </div>
+        <div class="results">
+          <div class="row"><h3>Verification</h3><span id="verdict" class="badge" aria-live="polite">Ready</span></div>
+          <div class="checks">
+            <div class="row"><div><strong>Sender</strong><code id="sender-key"></code></div><span id="sender-status">Pending</span></div>
+            <div class="row"><div><strong>Fee payer</strong><code id="feePayer-key"></code></div><span id="feePayer-status">Pending</span></div>
+          </div>
+          <p class="report" id="report" aria-live="polite">The lab checks ML-DSA-44 and Ed25519 signatures for each signer. No funds move here.</p>
+          <div id="tools" hidden>
+            <div class="result-actions">
+              <button id="tamper" class="btn secondary" aria-pressed="false">Alter fee signature</button>
+              <button id="download" class="btn secondary"><i data-lucide="file-down"></i>Save proof</button>
+            </div>
+            <details class="inspect">
+              <summary>Inspect message</summary>
+              <dl id="evidence"></dl>
+            </details>
+          </div>
+        </div>
+      </div>
+      <p class="caption"><i data-lucide="lock-keyhole"></i><span>Uses disposable keys and test SOL. To execute a verified transfer in LiteSVM, <a href="#run">run it locally</a>.</span></p>
+    </section>
+
+    <section id="protocol" class="section ruled" aria-labelledby="protocol-title">
+      <div class="wrap protocol-grid">
+        <div>
+          <div class="eyebrow">Protocol</div>
+          <h2 id="protocol-title">What both parties sign</h2>
+          <p>The sender approves the amount and destination. The fee payer agrees to cover the network fee for that exact transfer.</p>
+          <p>Solana limits a transaction to 1,232 bytes. A single ML-DSA-44 signature takes 2,420 bytes. Latticewake keeps those signatures in a separate proof and checks them before submitting the smaller Ed25519 transaction to a local Solana VM.</p>
+          <a class="inline-link" href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noreferrer"><i data-lucide="book-open"></i>Read NIST FIPS 204</a>
+        </div>
+        <img src="/protocol.svg" alt="Sender and fee payer each sign the same message with ML-DSA-44 and Ed25519. Both must pass the authorization check before LiteSVM execution.">
+      </div>
+      <div class="wrap run" id="run">
+        <div>
+          <h3>Run it locally</h3>
+          <p>Use Node.js 24 and the <a href="./latticewake.zip" download>project source</a>. In the project folder, run the demo or replay a proof from the lab.</p>
+        </div>
+        <div class="snippet">
+          <button id="copy" aria-label="Copy commands" class="icon-btn"><i data-lucide="copy"></i><span>Copy</span></button>
+          <pre><code id="commands">npm ci
+npm test
+npm run demo
+<span># Save the lab file here as proof.json</span>
+npm run verify -- proof.json --execute</code></pre>
+        </div>
+      </div>
+    </section>
+    <section id="faq" class="wrap section faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">FAQ</h2>
+      <div>
+        <details><summary>Does this change Solana mainnet?</summary><p>No. Solana validators still verify Ed25519. Latticewake enforces an additional rule at the entrance to a private, in-memory LiteSVM instance. It has no mainnet connection. A chain-wide version would need every validator to enforce the same rule and agree on how to transmit the larger proofs.</p></details>
+        <details><summary>What does ML-DSA-44 protect?</summary><p>ML-DSA-44 is a digital signature algorithm designed to resist attacks by future quantum computers. It helps detect forged approvals or altered messages. It does not encrypt the transaction or protect a stolen signing key.</p></details>
+        <details><summary>Why does the fee payer sign separately?</summary><p>A sponsor can pay fees for a transfer initiated by someone else. The lab uses a separate account for that sponsor. Change its signature after signing and the entire transfer fails verification, even if the sender’s signature is valid.</p></details>
+        <details><summary>What’s in a downloaded proof?</summary><p>The JSON includes account addresses, amount, nonce, public keys and signatures. It contains no secret keys. Anyone can verify the file. A valid proof shows that these keys signed the message. It does not prove settlement or establish who owns the keys.</p></details>
+        <details><summary>Can I use real SOL or connect a wallet?</summary><p>No. This research sandbox generates temporary keys in memory and uses disposable balances in its local VM. Refreshing the page discards the browser session. Never enter a recovery phrase or use the demo keys for real assets.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap"><a class="brand" href="#overview"><img src="/mark.svg" alt="">Latticewake</a>
+      <div><a href="https://solana.com/docs/core/transactions" target="_blank" rel="noreferrer">Solana docs</a>
+      <a href="./latticewake.zip" download>Source ZIP</a>
+      <a data-github title="AbraHamAHamster on GitHub" href="https://github.com/AbraHamAHamster?tab=repositories" target="_blank" rel="noreferrer">GitHub</a></div>
+    </div>
+  </footer>
+  <noscript>Enable JavaScript to use the signing lab.</noscript>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

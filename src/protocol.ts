@@ -38,10 +38,11 @@ export function createSigner(): Signer {
   }
 }
 
-export function createDraft(sender: Identity, feePayer: Identity, amount: number): Draft {
+export function createDraft(sender: Identity, feePayer: Identity, amount: number,
+                            recipient = toAddress(ed25519.keygen().publicKey)): Draft {
   return {
     version: DOMAIN, nonce: bytesToHex(randomBytes(16)), lamports: amount,
-    recipient: toAddress(ed25519.keygen().publicKey), sender: { ...sender }, feePayer: { ...feePayer },
+    recipient, sender: { ...sender }, feePayer: { ...feePayer },
   }
 }
 

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Two-party ML-DSA-44 admission for local Solana VM transfers",
   "engines": {
-    "node": ">=22.18"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "demo": "node scripts/demo.ts",
@@ -26,7 +26,11 @@
   "devDependencies": {
     "@fontsource-variable/manrope": "5.3.2",
     "@fontsource/ibm-plex-mono": "5.3.2",
+    "@types/jsdom": "30.0.0",
     "@types/node": "24.19.5",
+    "fflate": "0.8.4",
+    "jsdom": "31.3.0",
+    "lucide": "1.92.0",
     "typescript": "6.0.3",
     "vite": "8.4.4"
   }

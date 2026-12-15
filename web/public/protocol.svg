@@ -1,0 +1,35 @@
+<svg viewBox="0 0 540 396" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="name desc">
+  <title id="name">Latticewake signing flow</title>
+  <desc id="desc">A sender and a separate fee payer make both signatures. The local verifier only admits the transaction into LiteSVM if both pass.</desc>
+  <defs>
+    <pattern id="dots" height="18" width="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1" fill="#214048"/>
+    </pattern>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#14322f"/><stop offset="1" stop-color="#09221f"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="538" height="394" rx="20" fill="#050f15" stroke="#25343b"/>
+  <rect x="10" y="10" width="520" height="376" fill="url(#dots)"/>
+  <g stroke="#62e9cc" stroke-width="1.5">
+    <path d="M146 119v20q0 14 14 14h220q14 0 14-14v-20M270 153v146"/>
+    <circle cx="146" cy="119" r="4" fill="#62e9cc"/><circle cx="394" cy="119" r="4" fill="#62e9cc"/>
+    <circle cx="270" cy="153" r="4" fill="#62e9cc"/><circle cx="270" cy="274" r="4" fill="#62e9cc"/>
+  </g>
+  <g fill="#09181f" stroke="#32444c">
+    <rect x="38" y="37" width="216" height="81" rx="12"/>
+    <rect x="286" y="37" width="216" height="81" rx="12"/>
+    <rect x="143" y="302" width="254" height="60" rx="12"/>
+  </g>
+  <rect x="108" y="187" width="324" height="61" rx="12" fill="url(#beam)" stroke="#4fbdab"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#eaf7fb">
+    <text x="146" y="73">Sender</text>
+    <text x="394" y="73">Fee payer</text>
+    <text x="270" y="225" fill="#6bf4cf">Verify both approvals</text>
+    <text x="270" y="339">LiteSVM execution</text>
+  </g>
+  <g text-anchor="middle" font-family="monospace" font-size="14" fill="#b0c5cf">
+    <text x="146" y="97">ML-DSA-44 + Ed25519</text>
+    <text x="394" y="97">ML-DSA-44 + Ed25519</text>
+  </g>
+</svg>
