@@ -1,0 +1,33 @@
+{
+  "name": "latticewake",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Two-party ML-DSA-44 admission for local Solana VM transfers",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.ts",
+    "verify": "node scripts/verify.ts",
+    "test": "node --test tests/*.test.ts",
+    "check": "tsc --noEmit",
+    "dev": "vite web",
+    "build": "vite build web --base=./ --outDir ../dist --emptyOutDir"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@noble/post-quantum": "0.8.0",
+    "@solana-program/system": "0.14.0",
+    "@solana/kit": "8.6.0",
+    "litesvm": "1.6.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}
