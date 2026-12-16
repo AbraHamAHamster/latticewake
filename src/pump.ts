@@ -10,6 +10,7 @@ import { ed25519 } from '@noble/curves/ed25519.js'
 import { equalBytes } from '@noble/curves/utils.js'
 import { concatBytes, utf8ToBytes } from '@noble/hashes/utils.js'
 
+import { withApprovals, signedReceipt } from './approvals.ts'
 import { ipfsUrl, labels } from './metadata.ts'
 
 export const PUMP = address('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P')
@@ -17,7 +18,7 @@ export const TOKEN = address('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb')
 const MAYHEM = address('MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e')
 const ATA = address('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL')
 const SYSTEM = address('11111111111111111111111111111111')
-const MAINNET = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
+export const MAINNET = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
 const raw = (key: Address) => Uint8Array.from(getAddressEncoder().encode(key))
 const base58 = (data: Uint8Array) => getBase58Decoder().decode(data)
 const base64 = (data: Uint8Array) => getBase64Decoder().decode(data)
@@ -70,24 +71,27 @@ export async function prepare(coin: Coin, creator: Address, lifetime: Lifetime) 
   try {
     const mint = address(base58(mintKey.publicKey))
     const instruction = await createInstruction(coin, creator, mint)
-    const transaction = pipe(
-      createTransactionMessage({ version: 'legacy' }),
-      tx => setTransactionMessageFeePayer(creator, tx),
-      tx => setTransactionMessageLifetimeUsingBlockhash({
-        blockhash: blockhash(lifetime.blockhash), lastValidBlockHeight: BigInt(lifetime.lastValidBlockHeight),
-      }, tx),
-      tx => appendTransactionMessageInstruction(instruction, tx),
-      tx => compileTransaction(tx),
-    )
-    const message = Uint8Array.from(transaction.messageBytes)
-    const approval = signatureBytes(ed25519.sign(message, mintKey.secretKey))
-    const signatures = { ...transaction.signatures, [mint]: approval }
-    const wire = Uint8Array.from(getTransactionEncoder().encode({ ...transaction, signatures }))
-    // A single shortvec length byte, creator signature, mint signature, legacy message.
-    if (wire.length > 1232 || wire[0] !== 2 || !equalBytes(wire.subarray(65,129), approval)) {
-      throw new Error('Unexpected transaction layout.')
-    }
-    return { wire, creator, mint, coin: { ...coin }, expires: lifetime.lastValidBlockHeight }
+    return withApprovals('launch', memo => {
+      const transaction = pipe(
+        createTransactionMessage({ version: 'legacy' }),
+        tx => setTransactionMessageFeePayer(creator, tx),
+        tx => setTransactionMessageLifetimeUsingBlockhash({
+          blockhash: blockhash(lifetime.blockhash), lastValidBlockHeight: BigInt(lifetime.lastValidBlockHeight),
+        }, tx),
+        tx => appendTransactionMessageInstruction(instruction, tx),
+        tx => appendTransactionMessageInstruction(memo, tx),
+        tx => compileTransaction(tx),
+      )
+      const message = Uint8Array.from(transaction.messageBytes)
+      const approval = signatureBytes(ed25519.sign(message, mintKey.secretKey))
+      const signatures = { ...transaction.signatures, [mint]: approval }
+      const wire = Uint8Array.from(getTransactionEncoder().encode({ ...transaction, signatures }))
+      // A single shortvec length byte, creator signature, mint signature, legacy message.
+      if (wire.length > 1232 || wire[0] !== 2 || !equalBytes(wire.subarray(65,129), approval)) {
+        throw new Error('Unexpected transaction layout.')
+      }
+      return { wire, creator, mint, coin: { ...coin }, expires: lifetime.lastValidBlockHeight }
+    })
   } finally {
     mintKey.secretKey.fill(0)
   }
@@ -108,7 +112,7 @@ export function verifyWalletResult(review: Prepared, signed: Uint8Array) {
       !ed25519.verify(signed.subarray(65,129), message, raw(review.mint), { zip215: false })) {
     throw new Error('Invalid wallet or mint signature. Nothing was sent.')
   }
-  return { signature: base58(signature), encoded: base64(signed) }
+  return { signature: base58(signature), encoded: base64(signed), proof: signedReceipt(signed, review.approvals) }
 }
 
 export const rpc: Rpc = async (method, params) => {
@@ -156,7 +160,7 @@ export async function simulate(coin: Coin, creator: Address, call: Rpc = rpc) {
   return { ...built, cost }
 }
 
-export async function checkFresh(tx: Prepared, call: Rpc = rpc) {
+export async function checkFresh(tx: Pick<Prepared, 'expires'>, call: Rpc = rpc) {
   const height = await call<number>('getBlockHeight', [confirmed])
   if (!Number.isSafeInteger(height) || height >= tx.expires - 5) {
     throw new Error('Review expired. Simulate again for a fresh transaction.')

@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0d10">
-  <title>Latticewake — Signing lab</title>
-  <meta name="description" content="Try ML-DSA-44 authorization in an offline Solana signing lab, or use a wallet to launch a Pump.fun token on mainnet.">
-  <meta property="og:title" content="Latticewake — Signing lab and Pump.fun launchpad">
-  <meta property="og:description" content="Explore ML-DSA-44 in the sandbox or create a token on Solana mainnet with your wallet.">
+  <title>Latticewake — Swap</title>
+  <meta name="description" content="Explore Solana tokens, swap with Jupiter and launch on Pump.fun with local ML-DSA-44 approvals.">
+  <meta property="og:title" content="Latticewake — Solana exchange">
+  <meta property="og:description" content="Explore tokens, swap on Solana and launch on Pump.fun.">
   <meta property="og:image" content="https://latticewake.ruddychutney32.chatgpt.site/latticewake.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -15,17 +15,18 @@
   <script>try { if (localStorage.getItem('latticewake-theme') === 'light') document.documentElement.dataset.theme = 'light' } catch {}</script>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./launch.css">
+  <link rel="stylesheet" href="./exchange.css">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="shell header-row">
-      <a class="brand" href="#lab"><img src="/mark.svg" width="34" height="31" alt="">Latticewake</a>
+      <a class="brand" href="#swap"><img src="/mark.svg" width="34" height="31" alt="">Latticewake</a>
       <nav id="nav" aria-label="Main">
-        <a href="#lab" aria-current="page">Signing lab</a>
+        <a href="#swap" aria-current="page">Swap</a>
+        <a href="#explore">Explore tokens</a>
         <a href="#launchpad">Launchpad</a>
-        <a href="#protocol">Protocol</a>
-        <a href="#faq">FAQ</a>
+        <a href="#lab">Signing lab</a>
       </nav>
       <div class="header-tools">
         <span class="sandbox" id="network"><span></span><span id="network-label">Sandbox</span></span>
@@ -33,13 +34,109 @@
         <a class="btn small github" data-github aria-label="Latticewake on GitHub" href="https://github.com/AbraHamAHamster/latticewake" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.09 1.78 1.2 1.78 1.2 1.03 1.79 2.72 1.27 3.38.97.11-.75.41-1.27.75-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.07 11.07 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg><span>GitHub</span>
         </a>
+        <button class="btn primary small" id="connect" type="button"><i data-lucide="wallet"></i><span id="wallet-label">Connect wallet</span></button>
         <button class="icon-btn menu" aria-expanded="false" aria-label="Menu" aria-controls="nav"><i data-lucide="menu"></i><i data-lucide="x"></i></button>
       </div>
     </div>
   </header>
 
   <main class="shell" id="content" tabindex="-1">
-    <section class="page" id="lab" aria-labelledby="lab-title">
+    <section id="swap" class="page" aria-labelledby="swap-title">
+      <div class="trade-board">
+        <section class="panel graph" aria-label="Market chart">
+          <div class="row market-top">
+            <div class="token-heading">
+              <span class="token-icon-sm" id="chart-icon"></span>
+              <h1 id="chart-name">Solana</h1><span id="chart-symbol">SOL</span>
+              <button class="icon-btn" id="copy-mint" aria-label="Copy chart token mint" title="Copy mint address"><i data-lucide="copy"></i></button>
+              <button id="chart-fav" class="icon-btn favorite" aria-label="Add to watchlist"><i data-lucide="star"></i></button>
+            </div>
+            <button id="market-refresh" class="action" title="Refresh prices and chart"><i data-lucide="refresh-cw"></i><span id="live-state">Market data</span></button>
+          </div>
+          <div class="price-line"><strong id="chart-price"></strong><span id="chart-change"></span><span id="period-label">24h</span></div>
+          <div class="row graph-actions">
+            <div class="seg" id="periods" role="group" aria-label="Chart duration">
+              <button data-period="1H">1H</button><button data-period="1D" aria-pressed="true">1D</button><button data-period="1W">1W</button><button data-period="1M">1M</button><button data-period="1Y">1Y</button>
+            </div>
+            <div class="seg" role="group" aria-label="Chart type">
+              <button id="line" aria-label="Line chart" aria-pressed="true"><i data-lucide="chart-line"></i></button>
+              <button id="candles" aria-label="Candlestick chart" aria-pressed="false"><i data-lucide="chart-candlestick"></i></button>
+            </div>
+          </div>
+          <div class="plot" id="plot" tabindex="0" role="group" aria-label="USD price chart. Use left and right keys to inspect the price.">
+            <svg id="chart-art" aria-hidden="true"></svg>
+            <div id="cursor" hidden><div></div><span></span></div>
+            <div id="chart-tip" role="status" hidden></div>
+            <p id="no-chart" hidden>Price history unavailable</p>
+          </div>
+          <dl class="graph-stats">
+            <div><dt id="high-label">24h high</dt><dd id="high"></dd></div>
+            <div><dt id="low-label">24h low</dt><dd id="low"></dd></div>
+            <div><dt>24h volume</dt><dd id="volume"></dd></div>
+            <div><dt>Market cap</dt><dd id="cap"></dd></div>
+          </dl>
+        </section>
+        <section class="panel ticket" aria-labelledby="swap-title">
+          <div class="row ticket-bar">
+            <h2 id="swap-title">Swap</h2>
+            <div class="ticket-tools">
+              <button id="activity" class="icon-btn" aria-label="Swap history" title="Swap history"><i data-lucide="history"></i></button>
+              <button class="action" id="slippage" aria-label="Slippage settings" title="Slippage tolerance"><i data-lucide="settings-2"></i><span id="tolerance">0.5%</span></button>
+            </div>
+          </div>
+          <div class="swap-field">
+            <div class="row"><label for="pay">You pay</label><span id="pay-balance"></span></div>
+            <div class="row swap-value">
+              <input id="pay" value="1" inputmode="decimal" autocomplete="off" maxlength="32" placeholder="0.00">
+              <button id="select-pay" class="token-select" aria-label="Choose token to pay"><span></span><i data-lucide="chevron-down"></i></button>
+            </div>
+            <div class="row"><span id="pay-usd"></span><div id="amount-tools" hidden><button id="half">Half</button><button id="max">Max</button></div></div>
+          </div>
+          <div class="flip-wrap"><button class="icon-btn" id="flip" aria-label="Reverse swap direction"><i data-lucide="arrow-down-up"></i></button></div>
+          <div class="swap-field">
+            <div class="row"><span>You receive</span><span id="out-balance"></span></div>
+            <div class="row swap-value">
+              <output id="receive" for="pay">0.00</output>
+              <button id="select-receive" class="token-select" aria-label="Choose token to receive"><span></span><i data-lucide="chevron-down"></i></button>
+            </div>
+            <div class="row"><span id="out-usd"></span><span id="quote-kind"></span></div>
+          </div>
+          <div class="row rate-row">
+            <button id="rate" title="Invert exchange rate"></button>
+            <button id="requote" class="action" title="Refresh quote" aria-label="Refresh quote"><span id="timer"></span><i data-lucide="refresh-cw"></i></button>
+          </div>
+          <div class="row swap-min"><span>Minimum received</span><span id="minimum">—</span></div>
+          <p id="swap-note" role="status" hidden></p>
+          <button id="swap-action" class="btn primary"><i data-lucide="wallet"></i><span>Connect wallet</span></button>
+          <button class="safety-link" id="safety"><i data-lucide="shield-check"></i>ML-DSA-44 dual approval<i data-lucide="info"></i></button>
+        </section>
+      </div>
+    </section>
+    <section id="explore" class="page" aria-labelledby="explore-title" hidden>
+      <div class="intro"><h1 id="explore-title">Explore tokens</h1><p>Find a Solana market, save it to your watchlist or open a swap.</p><a href="#launchpad" class="btn primary small"><i data-lucide="rocket"></i>Launch token</a></div>
+    </section>
+    <section id="markets" aria-label="Token markets">
+      <div class="markets-head">
+        <h2>Markets</h2>
+        <div class="market-tabs" role="group" aria-label="Token lists">
+          <button data-list="popular" aria-pressed="true">Popular</button>
+          <button data-list="gainers">Gainers</button>
+          <button data-list="new">Pump.fun</button>
+          <button data-list="watch"><i data-lucide="star"></i>Watchlist</button>
+        </div>
+        <label class="search-box"><i data-lucide="search"></i><input id="search" type="search" aria-label="Search tokens or mint address" placeholder="Search tokens or mint" autocomplete="off"><kbd>/</kbd></label>
+      </div>
+      <div class="panel market-wrap">
+        <div class="market-line column-titles">
+          <span>Token</span><button data-sort="price">Price</button><button data-sort="change">24h change</button>
+          <button data-sort="volume">24h volume</button><button data-sort="cap">Market cap</button><span>24h chart</span>
+        </div>
+        <div id="market-list"></div>
+        <p id="empty-market" hidden></p>
+        <div class="row market-foot"><span id="market-stamp"></span><a href="#explore" id="all-tokens">Explore all tokens</a></div>
+      </div>
+    </section>
+    <section class="page" hidden id="lab" aria-labelledby="lab-title">
       <div class="intro">
         <h1 id="lab-title">Signing lab</h1>
         <p>Test post-quantum signatures on a Solana transfer with ML-DSA-44.</p>
@@ -104,7 +201,7 @@
               <span class="btn small">Choose file</span>
               <input type="file" id="proof-file" accept=".json,application/json">
             </label>
-            <p class="file-info">Your file stays in this tab. Latticewake reconstructs the original transfer and verifies both signers.</p>
+            <p class="file-info">Check a lab transfer, swap or launch proof locally. Your file stays in this tab.</p>
           </div>
         </section>
 
@@ -147,7 +244,6 @@
       <div class="intro">
         <h1 id="launchpad-title">Launchpad</h1>
         <p>Create a token on <a href="https://pump.fun" target="_blank" rel="noreferrer">Pump.fun</a> with your Solana wallet.</p>
-        <button class="btn small" id="connect" type="button"><i data-lucide="wallet"></i><span id="wallet-label">Connect wallet</span></button>
       </div>
       <div class="workbench launch-grid">
         <section class="panel" aria-label="Coin metadata">
@@ -216,6 +312,8 @@
               <p>Mint address</p><code id="receipt-mint"></code>
               <a id="explorer" target="_blank" rel="noreferrer">Check on Solana Explorer</a>
               <a id="pump-link" target="_blank" rel="noreferrer" hidden>View on Pump.fun</a>
+              <button type="button" class="action" id="proof-launch" hidden>Save dual approval proof</button>
+              <button type="button" class="action" id="trade-launch" hidden>Open in Swap</button>
               <button type="button" id="status-check" class="btn small">Refresh status</button>
               <button type="button" id="another" class="action" hidden>Start another launch</button>
             </div>
@@ -223,7 +321,7 @@
         </section>
       </div>
       <div class="lab-note">
-        <p><i data-lucide="info"></i>Launches use native Solana signatures. The ML-DSA-44 lab runs separately.</p>
+        <p><i data-lucide="info"></i>Both ML-DSA-44 roles are checked locally. Your wallet signs on Solana.</p>
         <a href="#faq">Launch FAQ</a>
       </div>
     </section>
@@ -275,6 +373,9 @@ npm run verify -- proof.json --execute</code></pre>
 
     <section id="faq" class="page docs faq" aria-labelledby="faq-title" hidden>
       <div class="intro"><h1 id="faq-title">Frequently asked questions</h1></div>
+      <details><summary>Which signatures protect a swap or launch?</summary><p>The browser signs the exact message with two temporary ML-DSA-44 keys and verifies both. Your wallet is both sender and fee payer. Your wallet signature and the memo bind the keys to the transaction. Only the native signatures are required by Solana. Save a proof and open it in the signing lab to verify the signatures offline.</p></details>
+      <details><summary>How do I swap on mainnet?</summary><p>Choose a pair, check both mint addresses and obtain a direct Jupiter quote. Review the simulated output, minimum received, fees and any account rent. Only approve if the wallet agrees. The app supports direct legacy routes. Some pairs, new launches and existing wrapped SOL accounts may be unavailable. A failed transaction may still cost a fee.</p></details>
+      <details><summary>Where do market prices come from?</summary><p>CoinGecko provides prices, volumes and hourly sparklines for featured assets. Jupiter supplies live quotes, USD charts and token discovery. A dated snapshot appears if live data is unavailable. Quotes may differ from charts. Anyone can create a token with a familiar name. Check the mint carefully.</p></details>
       <details><summary>Do I need a wallet for the signing lab?</summary><p>No. The lab generates temporary keys for the sender and fee payer and a disposable recipient address. It signs a test transfer in your browser. Never use these keys for real assets.</p></details>
       <details><summary>How does a Pump.fun launch work?</summary><p>The <a href="#launchpad">launchpad</a> uses real SOL on mainnet. Prepare public IPFS metadata, connect a Solana Wallet Standard wallet, and simulate the creation. Check the mint, metadata and estimated network and account costs before approving in your wallet. The launch creates a standard SOL-paired Pump.fun token without a purchase or an added platform fee.</p></details>
       <details><summary>What is shared when I launch?</summary><p>Your wallet address and the token metadata are public. The app reads IPFS files through ipfs.io or Pinata and uses PublicNode for Solana simulation and submission. A launch uses standard Ed25519 signatures. A separate upload approval, when available, allows Pinata to store your file. Never share a recovery phrase or API key.</p></details>
@@ -289,13 +390,42 @@ npm run verify -- proof.json --execute</code></pre>
 
   <footer>
     <div class="shell row">
-      <a class="brand" href="#lab"><img src="/mark.svg" width="24" height="22" alt="">Latticewake</a>
-      <div class="foot-links"><a href="https://solana.com/docs/core/transactions" target="_blank" rel="noreferrer">Solana docs</a>
+      <a class="brand" href="#swap"><img src="/mark.svg" width="24" height="22" alt="">Latticewake</a>
+      <div class="foot-links"><a href="#protocol">Protocol</a><a href="#faq">FAQ</a><a href="https://solana.com/docs/core/transactions" target="_blank" rel="noreferrer">Solana docs</a>
         <a href="./latticewake.zip" download>Source ZIP</a>
         <a data-github href="https://github.com/AbraHamAHamster/latticewake" target="_blank" rel="noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
+  <dialog id="tokens-dialog" aria-labelledby="tokens-title">
+    <div class="bar"><h2 id="tokens-title">Select a token</h2><button class="icon-btn close" aria-label="Close token list"><i data-lucide="x"></i></button></div>
+    <div class="dialog-pad">
+      <label class="search-box"><i data-lucide="search"></i><input id="token-search" type="search" aria-label="Token name or mint" placeholder="Search name or paste a mint address" autocomplete="off"></label>
+      <div id="token-options"></div>
+    </div>
+  </dialog>
+  <dialog id="slip-dialog" aria-labelledby="slip-title">
+    <div class="bar"><h2 id="slip-title">Slippage tolerance</h2><button class="icon-btn close" aria-label="Close settings"><i data-lucide="x"></i></button></div>
+    <div class="dialog-pad"><p>The swap will fail if output falls below the minimum received. Higher tolerance allows a worse execution price.</p>
+      <div class="seg" id="slip-options"><button data-bps="10">0.1%</button><button data-bps="50" aria-pressed="true">0.5%</button><button data-bps="100">1%</button><button data-bps="200">2%</button></div></div>
+  </dialog>
+  <dialog id="checks-dialog" aria-labelledby="checks-title">
+    <div class="bar"><h2 id="checks-title">Dual approval</h2><button class="icon-btn close" aria-label="Close approval information"><i data-lucide="x"></i></button></div>
+    <div class="dialog-pad"><p>Before a swap or launch, this browser creates two temporary ML-DSA-44 keys. One signs for the sender and one for the fee payer. A Solana memo commits to both public keys.</p>
+    <p>Both roles use your wallet. These local checks add a verifiable record. Solana enforces your wallet’s Ed25519 signature. It does not enforce ML-DSA or require a second person.</p>
+    <p>Save a proof after submission and check the signed message in the lab. Use Explorer to verify settlement.</p>
+    <a href="#lab" class="btn primary">Open signing lab</a></div>
+  </dialog>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="bar"><h2 id="review-title">Review swap</h2><button class="icon-btn close" aria-label="Cancel swap review"><i data-lucide="x"></i></button></div>
+    <div class="dialog-pad"><dl id="swap-details"></dl><p id="review-state" role="status"></p>
+      <label class="ack"><input id="confirm-swap" type="checkbox">I’ve checked both mints and agree to spend real funds on Solana mainnet.</label>
+      <button id="sign-swap" class="btn primary" disabled>Approve in wallet</button></div>
+  </dialog>
+  <dialog id="swaps-dialog" aria-labelledby="swaps-title">
+    <div class="bar"><h2 id="swaps-title">Swap activity</h2><button class="icon-btn close" aria-label="Close activity"><i data-lucide="x"></i></button></div>
+    <div class="dialog-pad"><p>Last ten swaps in this tab. Check pending transactions before trying again.</p><div id="swap-log"></div></div>
+  </dialog>
   <dialog id="wallet-dialog" aria-labelledby="wallet-title">
     <div class="bar"><h2 id="wallet-title">Connect a Solana wallet</h2><button class="icon-btn close" aria-label="Close wallet selection"><i data-lucide="x"></i></button></div>
     <div class="coin-fields" id="wallet-options"></div>
@@ -313,6 +443,6 @@ npm run verify -- proof.json --execute</code></pre>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript>Enable JavaScript to use the signing lab.</noscript>
   <script type="module" src="./main.ts"></script>
-  <script type="module" src="./launch.ts"></script>
+  <script type="module" src="./exchange.ts"></script>
 </body>
 </html>

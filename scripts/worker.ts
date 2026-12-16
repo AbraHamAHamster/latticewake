@@ -5,7 +5,7 @@ import { extname } from 'node:path'
 const types: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.zip': 'application/zip',
+  '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.zip': 'application/zip',
 }
 const files: Record<string, [string,string]> = {}
 for (const path of readdirSync('dist', { recursive: true, encoding: 'utf8', withFileTypes: true })) {

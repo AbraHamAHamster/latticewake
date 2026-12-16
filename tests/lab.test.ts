@@ -15,7 +15,7 @@ test('both GitHub links go directly to the public source repository', async () =
 
 // Exercise the form, export, edits and file-import paths with the same TS as the site.
 test('signing lab creates portable receipts and rejects altered signatures', async () => {
-  const dom = new JSDOM(await readFile('web/index.html', 'utf8'), { url: 'https://example.test/' })
+  const dom = new JSDOM(await readFile('web/index.html', 'utf8'), { url: 'https://example.test/#lab' })
   const { window } = dom
   const { document } = window
   Object.assign(globalThis, { window, document, innerHeight: 850, MutationObserver: window.MutationObserver })
@@ -161,7 +161,7 @@ test('lab controls, document navigation and session-only history', async () => {
   await next()
   assert.match(clipboard, /npm run demo/)
   changeRoute('faq')
-  assert.equal(document.querySelector('nav [aria-current]')!.getAttribute('href'), '#faq')
+  assert.equal(document.querySelector('footer [aria-current]')!.getAttribute('href'), '#faq')
   changeRoute('overview')
   assert.equal(byId('lab').hidden, false)
   assert.equal(byId('verdict').textContent, 'Verified')

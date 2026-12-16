@@ -2,7 +2,7 @@
 
 [Open the launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad)
 
-**Approving a launch spends real SOL.** Your wallet is the creator and fee payer. The new token uses Pump.fun's standard SOL pair, Token-2022 and default creator fee settings. The transaction contains one creation instruction, with no initial purchase, extra platform transfer, tip, Mayhem mode or cashback. The signing lab is an independent offline experiment. Pump.fun on mainnet uses Solana's normal Ed25519 signatures.
+**Approving a launch spends real SOL.** Your wallet is the creator and fee payer. The new token uses Pump.fun's standard SOL pair, Token-2022 and default creator fee settings. The transaction includes one creation instruction and a memo committing to both local ML-DSA-44 keys, with no initial purchase, extra platform transfer, tip, Mayhem mode or cashback. Pump.fun on mainnet uses Solana’s normal Ed25519 signatures. The browser also checks both local approvals, which you can [verify in the lab](exchange.md).
 
 ## Prepare a token
 
@@ -18,7 +18,7 @@ The app accepts single-file CIDv0 or base32 CIDv1 identifiers, IPFS URIs and sup
 1. Connect a Solana Wallet Standard wallet supporting mainnet and legacy transaction signing. Open the page in your wallet's browser if the extension is unavailable. Never enter a seed phrase or private key on this site.
 2. Select **Review launch**. The browser generates a new mint key, signs with it, clears the temporary secret bytes and simulates creation using PublicNode. The provider receives your public wallet address and transaction details. The simulation checks the expected network, mint owner and estimated SOL debit. Account rent and network charges may change.
 3. Review the mint, creator, metadata, program and cost. Only proceed if you intend to publish. Acknowledge the mainnet warning and choose **Approve in wallet**. The app verifies both signatures and refuses changes to the reviewed message. If the blockhash expires, review again.
-4. Use **Check on Solana Explorer** or **Refresh status** if confirmation is uncertain. A network failure can occur after submission. Check the original signature before attempting another launch. The app stores the mint and signature in this tab's session storage for recovery on refresh. A failed on-chain transaction may still cost a fee. Pump.fun indexing can lag confirmation.
+4. Use **Check on Solana Explorer** or **Refresh status** if confirmation is uncertain. A network failure can occur after submission. Check the original signature before attempting another launch. The app stores the mint and signature in this tab's session storage for recovery on refresh. A failed on-chain transaction may still cost a fee. Pump.fun indexing can lag confirmation. Download your proof before starting another launch. **Open in Swap** looks up the exact mint on Jupiter. A new token may not have a route yet.
 
 The app has no custody of the creator's funds. It is unaudited and depends on the current Pump program, RPC provider, wallet, and public IPFS gateways. A successful simulation cannot guarantee settlement or listing.
 

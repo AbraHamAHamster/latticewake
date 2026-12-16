@@ -1,8 +1,18 @@
 # <img src="web/public/mark.svg" width="32" alt=""> Latticewake
 
-**Test ML-DSA-44 signatures in a local Solana VM or launch a token on Pump.fun with a Solana wallet.**
+**Explore Solana markets, swap with Jupiter and launch on Pump.fun. Verify the signed transaction in the ML-DSA-44 lab.**
 
-[Live website](https://latticewake.ruddychutney32.chatgpt.site/) · [Open the signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Pump.fun launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
+[Swap](https://latticewake.ruddychutney32.chatgpt.site/#swap) · [Explore tokens](https://latticewake.ruddychutney32.chatgpt.site/#explore) · [Open the signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Pump.fun launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
+
+## Exchange
+
+**Swaps and launches spend real funds on Solana mainnet.** The browser creates two temporary ML-DSA-44 key pairs for each transaction. Your wallet serves as both sender and fee payer. Solana checks the wallet signature while the app checks both additional signatures locally. The two temporary keys do not provide independent authorization by two people.
+
+- Search by mint, follow the latest Pump.fun listings, sort by volume, save a watchlist, or inspect line and candlestick charts.
+- Choose a pair to open a Jupiter direct swap. Review slippage, minimum output, exact mints, simulation results, account rent and network fees before approving.
+- Download the proof from **Swap activity** or the launch receipt. In **Signing lab**, select **Verify proof** and choose that JSON file. Check Explorer for settlement.
+
+Read the [exchange guide](docs/exchange.md) for the trade flow, external services, supported routes and security limits.
 
 ## Pump.fun launchpad
 
@@ -14,7 +24,7 @@ Use **Use IPFS** with a public metadata JSON file CID, or start in **New token**
 
 The sandbox requires ML-DSA-44 signatures from both the sender and the fee payer. Try signing 0.25 test SOL in the lab, then choose **Alter fee signature**. The sender still passes. The fee payer fails. Restore the signature and choose **Save proof** to try the same transaction in LiteSVM.
 
-The lab creates new test keys each time you open it. Click any account address to copy it. **History** keeps the last ten signed or imported proofs in this tab until you clear them or reload. The site stores your theme preference locally. A mainnet launch also saves its mint address and signature in the current tab for status checks.
+The lab creates new test keys each time you open it. Click any account address to copy it. **History** keeps the last ten signed or imported proofs in this tab until you clear them or reload. The site stores your theme preference and watchlist locally. Launch receipts and the last ten swap proofs stay in the tab’s session storage for status checks.
 
 ## Start locally
 
@@ -66,10 +76,12 @@ This project is unaudited. The signing lab runs offline with disposable balances
 |---|---|
 | [src/protocol.ts](src/protocol.ts) | Message construction, key binding, approvals, verification |
 | [src/sandbox.ts](src/sandbox.ts) | Enrollment, replay checks, VM execution, balance deltas |
+| [src/swap.ts](src/swap.ts) | Jupiter quote validation, transaction construction and balance checks |
+| [src/approvals.ts](src/approvals.ts) | Mainnet role signatures, key commitments and proof verification |
 | [src/pump.ts](src/pump.ts) | Pump instruction, simulation, signature checks and submission |
 | [src/metadata.ts](src/metadata.ts) | IPFS files and upload approvals |
 | [server/](server/) | Optional Pinata backend and Worker |
-| [web/](web/) | Signing lab, launchpad and original graphics |
+| [web/](web/) | Exchange, interactive charts, launchpad and signing lab |
 | [scripts/](scripts/) | Demo, verifier and source packaging |
 | [tests/](tests/) | OpenSSL cross-checks, tampering, actual SVM execution and DOM integration |
 

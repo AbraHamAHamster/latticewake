@@ -1,7 +1,8 @@
+import { PROOF_VERSION, verifyReceipt } from '../src/approvals.ts'
 import {
   createIcons, createElement, History, PenLine, UserRound, Wallet, Download, FileUp, Copy,
   RefreshCw, LockKeyhole, Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX,
-  Terminal, ChevronRight, Coins, Info,
+  Terminal, ChevronRight, Coins, Info, Star, ChartLine, ChartCandlestick, ArrowDownUp, ChevronDown, ShieldCheck, Search, Settings2, Rocket,
 } from 'lucide'
 import {
   approve, assemble, createDraft, createSigner, fingerprint, inspectProof, MAX_FILE,
@@ -10,7 +11,7 @@ import {
 
 createIcons({ icons: {
   History, PenLine, UserRound, Wallet, Download, FileUp, Copy, RefreshCw, LockKeyhole,
-  Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX, Terminal, Coins, Info,
+  Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX, Terminal, Coins, Info, Star, ChartLine, ChartCandlestick, ArrowDownUp, ChevronDown, ShieldCheck, Search, Settings2, Rocket,
 } })
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -67,16 +68,20 @@ for (const modal of select<HTMLDialogElement>('dialog')) {
 
 function route() {
   const target = window.location.hash.slice(1)
-  const page = target === 'run' || target === 'protocol' ? 'protocol' : target === 'faq' ? 'faq' : target === 'launchpad' ? 'launchpad' : 'lab'
+  const page = target === 'run' ? 'protocol' : target === 'overview' ? 'lab' :
+    ['lab','explore','launchpad','protocol','faq'].includes(target) ? target : 'swap'
+  const mainnet = ['swap','explore','launchpad'].includes(page)
+  el('markets').hidden = page !== 'swap' && page !== 'explore'
+  document.body.dataset.page = page
   for (const modal of select<HTMLDialogElement>('dialog[open]')) modal.close()
   for (const panel of select('.page')) panel.hidden = panel.id !== page
-  for (const link of select<HTMLAnchorElement>('nav a')) {
+  for (const link of select<HTMLAnchorElement>('nav a, .foot-links a[href^="#"]')) {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
   toggleMenu(false)
-  el('network').classList.toggle('mainnet', page === 'launchpad')
-  put('network-label', page === 'launchpad' ? 'Mainnet' : 'Sandbox')
+  el('network').classList.toggle('mainnet', mainnet)
+  put('network-label', mainnet ? 'Mainnet' : 'Sandbox')
   document.title = 'Latticewake — ' + (page === 'faq' ? 'FAQ' : el(page + '-title').textContent)
   if (target) {
     const section = el(target === 'run' ? 'run' : 'content')
@@ -389,6 +394,24 @@ async function verifyFile(chosen?: File) {
     if (chosen.size > MAX_FILE) throw new Error()
     const data = JSON.parse(await chosen.text())
     if (generation !== request) return
+    if (data?.version === PROOF_VERSION) {
+      const checked = verifyReceipt(data)
+      for (const role of roles) {
+        put(role + '-status', 'Verified')
+        el(role + '-status').parentElement!.dataset.state = 'valid'
+      }
+      for (const segment of select('.segments b')) segment.classList.add('on')
+      put('count','2 of 2 verified')
+      status('Verified', 'Both local approvals and the Solana signatures match this ' + checked.action + '. Wallet ' + short(checked.owner) + '.', true)
+      const link = document.createElement('a')
+      link.href = 'https://explorer.solana.com/tx/' + checked.signature
+      link.target = '_blank'
+      link.rel = 'noreferrer'
+      link.textContent = ' Check settlement on Explorer'
+      el('report').append(link)
+      revealResult()
+      return
+    }
     const valid = render(data)
     original = data
     remember(data, valid)

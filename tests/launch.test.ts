@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 import { ed25519 } from '@noble/curves/ed25519.js'
 import { getBase58Decoder } from '@solana/kit'
+import { verifyReceipt } from '../src/approvals.ts'
 import { TOKEN } from '../src/pump.ts'
 
 test('launchpad exports metadata, reviews, handles wallet refusal, then submits once on explicit approval', async () => {
@@ -123,6 +124,11 @@ test('launchpad exports metadata, reviews, handles wallet refusal, then submits 
   assert.deepEqual(Object.keys(saved).sort(), ['mint', 'signature'])
   assert.equal(field('explorer').getAttribute('href'), 'https://explorer.solana.com/tx/' + saved.signature)
   assert.equal(field('simulate').hidden, true)
+  assert.equal(field('trade-launch').hidden, false)
+  click('proof-launch')
+  const proof = verifyReceipt(JSON.parse(await download!.text()))
+  assert.equal(proof.action, 'launch')
+  assert.equal(proof.signature, saved.signature)
   click('another')
   assert.equal(window.sessionStorage.length, 0)
   assert.equal(field('simulate').disabled, true)

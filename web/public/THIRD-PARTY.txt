@@ -527,3 +527,12 @@ SOFTWARE.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+------ Market data and token artwork ------
+
+The market snapshot and hourly price series use CoinGecko data.
+https://www.coingecko.com/
+The SOL chart snapshot, token metadata and token icons come from Jupiter.
+https://jup.ag/
+Token logos identify the respective projects. Their trademarks and artwork
+belong to their respective owners. Inclusion does not imply endorsement.

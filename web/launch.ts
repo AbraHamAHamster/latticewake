@@ -1,3 +1,5 @@
+import { saveApproval } from './download.ts'
+import { verifyReceipt, type Receipt as SignedProof } from '../src/approvals.ts'
 import { address } from '@solana/kit'
 import { getWallets } from '@wallet-standard/app'
 import type { Wallet, WalletAccount } from '@wallet-standard/base'
@@ -25,6 +27,9 @@ const ack = input('accept-mainnet')
 const pendingKey = 'latticewake-pending-launch'
 
 let connected: Connection | undefined
+export const walletConnection = () => connected
+const walletChanged = (error = '') => window.dispatchEvent(new window.CustomEvent('wallet-change', {detail:error}))
+let launchProof: SignedProof | undefined
 let stopEvents: (() => void) | undefined
 let loaded: Awaited<ReturnType<typeof loadMetadata>> | undefined
 let review: Awaited<ReturnType<typeof simulate>> | undefined
@@ -159,6 +164,7 @@ function disconnect() {
   stopEvents?.()
   stopEvents = undefined
   connected = undefined
+  walletChanged()
   set('wallet-label', 'Connect wallet')
   set('creator', 'Wallet required')
   el('creator').removeAttribute('title')
@@ -178,6 +184,7 @@ async function connect(wallet: Wallet) {
     const id = address(account.address)
     disconnect()
     connected = { wallet, account, features }
+    walletChanged()
     const current = version
     set('wallet-label', short(id))
     set('creator', short(id))
@@ -197,8 +204,10 @@ async function connect(wallet: Wallet) {
       } catch { /* optional hosted pinning unavailable */ }
     }
     if (!submitted && version === current) resetReview()
-  } catch (error) { message(errorText(error), true) }
-  finally { busy = false; controls() }
+  } catch (error) {
+    message(errorText(error), true)
+    walletChanged(errorText(error))
+  } finally { busy = false; controls() }
 }
 
 function chooseWallet() {
@@ -339,7 +348,7 @@ button('simulate').onclick = async () => {
     review = simulated
     set('launch-cost', (simulated.cost / 1e9).toFixed(9).replace(/\.?0+$/, '') + ' SOL')
     set('mint-address', simulated.mint)
-    message('Simulation passed. Check the estimated debit, including account rent and network fees. No initial buy.')
+    message('Simulation passed. Both local ML-DSA-44 approvals verified. Check rent and fees before signing. No initial buy.')
   } catch (error) { message(errorText(error), true) }
   finally { busy = false; controls() }
 }
@@ -357,8 +366,13 @@ function recordReceipt(result: Receipt) {
   link('pump-link').href = 'https://pump.fun/coin/' + result.mint
   link('pump-link').hidden = true
   button('another').hidden = true
+  button('proof-launch').hidden = !launchProof
+  button('trade-launch').hidden = true
   button('status-check').hidden = false
-  try { sessionStorage.setItem(pendingKey, JSON.stringify(result)) } catch { /* keep in memory */ }
+  try {
+    sessionStorage.setItem(pendingKey, JSON.stringify(result))
+    if (launchProof) sessionStorage.setItem(pendingKey+'-proof', JSON.stringify(launchProof))
+  } catch { /* keep in memory */ }
   controls()
 }
 
@@ -376,6 +390,7 @@ async function confirmLaunch(attempts: number) {
       if (state === 'confirmed') {
         message('Confirmed on Solana. Pump.fun may take a moment to index the token.')
         link('pump-link').hidden = false
+        button('trade-launch').hidden = false
       } else message('Transaction failed on chain. A network fee may still apply.', true)
       button('another').hidden = false
       button('status-check').hidden = true
@@ -389,14 +404,19 @@ async function confirmLaunch(attempts: number) {
     if (!button('status-check').hidden) button('another').hidden = false
   }
 }
+button('proof-launch').onclick = () => { if (launchProof) saveApproval(launchProof) }
+button('trade-launch').onclick = () => {
+  if (receipt) window.dispatchEvent(new window.CustomEvent('open-mint', {detail:receipt.mint}))
+}
 button('status-check').onclick = () => void confirmLaunch(1)
 button('another').onclick = () => {
   if (checking || busy) return
   if (link('pump-link').hidden && !button('status-check').hidden &&
       !window.confirm('Confirmation is unknown. The token may exist already. Clear this receipt and start a different launch?')) return
-  try { sessionStorage.removeItem(pendingKey) } catch { /* no session storage */ }
+  try { sessionStorage.removeItem(pendingKey); sessionStorage.removeItem(pendingKey+'-proof') } catch { /* no session storage */ }
   submitted = false
   receipt = undefined
+  launchProof = undefined
   el('receipt').hidden = true
   input('metadata-cid').value = ''
   el<HTMLFormElement>('coin-form').reset()
@@ -423,7 +443,7 @@ button('launch').onclick = async () => {
     const [output] = await connection.features['solana:signTransaction'].signTransaction({
       account: connection.account, chain, transaction: approved.wire.slice(),
     })
-    const { encoded, signature } = verifyWalletResult(approved, output.signedTransaction)
+    const { encoded, signature, proof } = verifyWalletResult(approved, output.signedTransaction)
     await checkFresh(approved)
     if (connection !== connected || review !== approved || el('launchpad').hidden ||
       !connection.wallet.accounts.some(a => a.address === approved.creator)) {
@@ -431,6 +451,7 @@ button('launch').onclick = async () => {
     }
     // Persist the locally verified signature before broadcasting. Never retry
     // automatically if the RPC response is lost or the tab is refreshed.
+    launchProof = proof
     recordReceipt({ mint: approved.mint, signature })
     message('Submitting the approved transaction…')
     button('status-check').disabled = true
@@ -449,6 +470,10 @@ window.addEventListener('hashchange', () => {
 try {
   const cached = JSON.parse(sessionStorage.getItem(pendingKey) ?? 'null')
   if (cached && /^[1-9A-HJ-NP-Za-km-z]{80,88}$/.test(cached.signature) && typeof cached.mint === 'string') {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(pendingKey+'-proof') ?? 'null')
+      if (saved?.action === 'launch' && verifyReceipt(saved).signature === cached.signature) launchProof = saved
+    } catch { /* keep the signature available even if proof recovery fails */ }
     recordReceipt({ signature: cached.signature, mint: address(cached.mint) })
     message('A previous launch has a saved signature. Check its status before submitting again.')
   }

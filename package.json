@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ML-DSA-44 Solana VM sandbox and wallet-approved Pump.fun launchpad",
+  "description": "Solana exchange with Jupiter swaps, Pump.fun launches and local ML-DSA-44 proofs",
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
