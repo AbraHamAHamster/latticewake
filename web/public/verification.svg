@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 540 212" fill="none">
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#0bdb9e" stop-opacity=".23"/>
+      <stop offset=".6" stop-color="#03d192" stop-opacity=".055"/>
+      <stop offset="1" stop-color="#05db95" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="alpha">
+      <stop stop-color="white"/><stop offset=".6" stop-color="white" stop-opacity=".6"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="10" r=".95" fill="#80a7a0" opacity=".44"/>
+    </pattern>
+    <mask id="fade"><ellipse cx="270" cy="106" rx="300" ry="131" fill="url(#alpha)"/></mask>
+    <linearGradient id="trace" x1="14" y1="0" x2="224" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#72c9b9" stop-opacity="0"/><stop offset=".48" stop-color="#58d5af" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#29edaa" stop-opacity=".77"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".45" y2="1">
+      <stop stop-color="#35d69f" stop-opacity=".59"/><stop offset=".44" stop-color="#20a987" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#0f6a5c" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".25" y1="0" x2=".6" y2="1">
+      <stop stop-color="#b7ffe2"/><stop offset=".31" stop-color="#49e1ae"/>
+      <stop offset=".72" stop-color="#16ac7c"/><stop offset="1" stop-color="#6dffbe"/>
+    </linearGradient>
+    <radialGradient id="spark">
+      <stop stop-color="#32ffc0" stop-opacity=".7"/><stop offset="1" stop-color="#0ce49a" stop-opacity="0"/>
+    </radialGradient>
+    <g id="node">
+      <circle r="9" fill="url(#spark)" opacity=".6"/><circle r="2.2" fill="#7fffd2"/>
+    </g>
+    <g id="left">
+      <g stroke="url(#trace)" stroke-width="1.1" stroke-linecap="round">
+        <path d="M12 106H228"/>
+        <path d="M58 58h74l30 30h66M38 154h94l30-30h66"/>
+        <path opacity=".48" d="M99 26h43l43 43h44M74 186h68l43-43h44"/>
+        <path opacity=".64" d="M0 76h91l14 14h24M0 136h91l14-14h24"/>
+      </g>
+      <circle cx="132" cy="58" r="2" fill="#42ba92"/>
+      <circle cx="132" cy="154" r="2" fill="#42ba92"/>
+      <circle cx="129" cy="90" r="1.8" fill="#3f8470"/>
+      <circle cx="129" cy="122" r="1.8" fill="#3f8470"/>
+      <circle cx="185" cy="143" r="2.1" fill="#27ac86"/>
+      <circle cx="83" cy="106" r="2" fill="#349876"/>
+    </g>
+    <path id="shield" d="M265 47q5-3 10 0c13 8 26 13 41 16q6 1 6 8v26c0 29-16 52-48 68q-4 2-8 0c-32-16-48-39-48-68V71q0-7 6-8c15-3 28-8 41-16Z"/>
+  </defs>
+  <rect width="540" height="212" fill="url(#dots)" mask="url(#fade)"/>
+  <ellipse cx="270" cy="106" rx="193" ry="105" fill="url(#light)"/>
+  <use xlink:href="#left"/><use xlink:href="#left" transform="translate(540 0) scale(-1 1)"/>
+  <use xlink:href="#node" x="161" y="106"/><use xlink:href="#node" x="382" y="124"/><use xlink:href="#node" x="355" y="69"/>
+  <g stroke="#4cd7ac">
+    <circle cx="270" cy="106" r="78" opacity=".16"/>
+    <circle cx="270" cy="106" r="91" stroke-dasharray="2 6" opacity=".34"/>
+  </g>
+  <use xlink:href="#shield" fill="#092923"/>
+  <use xlink:href="#shield" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.7"/>
+  <use xlink:href="#shield" transform="translate(270 106) scale(.884) translate(-270 -106)" stroke="#75ffd4" stroke-opacity=".33" stroke-width="1.1"/>
+  <path d="M220 98V70q0-4 5-5c15-3 30-9 42-17q3-2 6 0c12 8 26 14 43 17q4 1 4 5v11l-91 52q-9-16-9-35Z" fill="#95ffde" opacity=".065"/>
+</svg>

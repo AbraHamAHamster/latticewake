@@ -1,12 +1,12 @@
-[![Latticewake mountain with a lattice of illuminated ridges](web/public/summit.png)](https://latticewake.ruddychutney32.chatgpt.site/)
-
-# Latticewake
+# <img src="web/public/mark.svg" width="32" alt=""> Latticewake
 
 **A local Solana VM sandbox where both the sender and the fee payer must sign with ML-DSA-44.**
 
 [Live website](https://latticewake.ruddychutney32.chatgpt.site/) · [Open the signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
 
 Try signing 0.25 test SOL in the lab, then choose **Alter fee signature**. The sender still passes. The fee payer fails. Restore the signature and choose **Save proof** to try the same transaction in LiteSVM.
+
+The lab creates new test keys each time you open it. Click any account address to copy it. **History** keeps the last ten signed or imported proofs in this tab until you clear them or reload. Only your light or dark theme preference persists.
 
 ## Start locally
 
@@ -42,7 +42,7 @@ npm run verify -- proof.json
 npm run verify -- proof.json --execute
 ```
 
-The first command verifies the proof offline. The second also creates a fresh VM, enrolls the supplied identities with test balances, and replays the exact signed bytes. Rejected proofs exit with a nonzero code. The browser's **Verify file** mode works without running Node.js.
+The first command verifies the proof offline. The second also creates a fresh VM, enrolls the supplied identities with test balances, and replays the exact signed bytes. Rejected proofs exit with a nonzero code. The browser's **Verify proof** mode works without running Node.js.
 
 ## What this demonstrates
 
@@ -58,8 +58,8 @@ This is an unaudited research prototype. It has no RPC connection, wallet integr
 |---|---|
 | [src/protocol.ts](src/protocol.ts) | Message construction, key binding, approvals, verification |
 | [src/sandbox.ts](src/sandbox.ts) | Enrollment, replay checks, VM execution, balance deltas |
-| [web/](web/) | Client, generated mountain artwork, vector mark and diagram |
+| [web/](web/) | Signing interface, vector identity and verification graphic |
 | [scripts/](scripts/) | Demo, verifier and source packaging |
 | [tests/](tests/) | OpenSSL cross-checks, tampering, actual SVM execution and DOM integration |
 
-Third-party notices for the browser build are in [THIRD-PARTY.txt](web/public/THIRD-PARTY.txt). The source archive includes the project files and artwork. When a release includes a separate `latticewake.bundle` in its ZIP, `git clone latticewake.bundle latticewake-history` restores the original commits.
+Third-party notices for the browser build are in [THIRD-PARTY.txt](web/public/THIRD-PARTY.txt). The [source archive](https://latticewake.ruddychutney32.chatgpt.site/latticewake.zip) contains the current project files. [GitHub](https://github.com/AbraHamAHamster/latticewake/commits/main/) preserves the commit history.

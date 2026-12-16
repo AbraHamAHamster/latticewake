@@ -6,7 +6,7 @@ const names = [
   'README.md', 'docs/protocol.md', '.gitignore', 'package.json', 'package-lock.json', 'tsconfig.json',
   'src/protocol.ts', 'src/sandbox.ts', 'scripts/demo.ts', 'scripts/verify.ts', 'scripts/package.ts',
   'tests/lab.test.ts', 'tests/transfer.test.ts', 'web/index.html', 'web/style.css', 'web/main.ts',
-  'web/public/mark.svg', 'web/public/protocol.svg', 'web/public/summit.png', 'web/public/THIRD-PARTY.txt',
+  'web/public/mark.svg', 'web/public/protocol.svg', 'web/public/verification.svg', 'web/public/latticewake.png', 'web/public/THIRD-PARTY.txt',
 ]
 const files = Object.fromEntries(names.map(name => ['latticewake/' + name, readFileSync(name)]))
 writeFileSync('web/public/latticewake.zip', zipSync(files, { level: 6 }))
