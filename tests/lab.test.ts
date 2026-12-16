@@ -5,6 +5,14 @@ import { JSDOM } from 'jsdom'
 import { Sandbox } from '../src/sandbox.ts'
 import { inspectProof } from '../src/protocol.ts'
 
+test('both GitHub links go directly to the public source repository', async () => {
+  const dom = new JSDOM(await readFile('web/index.html', 'utf8'))
+  const links = dom.window.document.querySelectorAll<HTMLAnchorElement>('a[data-github]')
+  assert.equal(links.length, 2)
+  for (const link of links) assert.equal(link.href, 'https://github.com/AbraHamAHamster/latticewake')
+  dom.window.close()
+})
+
 // Exercise the form, export, edits and file-import paths with the same TS as the site.
 test('signing lab creates portable receipts and rejects altered signatures', async () => {
   const dom = new JSDOM(await readFile('web/index.html', 'utf8'), { url: 'https://example.test/' })

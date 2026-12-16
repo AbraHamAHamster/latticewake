@@ -1,10 +1,10 @@
-![Latticewake mountain with a lattice of illuminated ridges](web/public/summit.png)
+[![Latticewake mountain with a lattice of illuminated ridges](web/public/summit.png)](https://latticewake.ruddychutney32.chatgpt.site/)
 
 # Latticewake
 
 **A local Solana VM sandbox where both the sender and the fee payer must sign with ML-DSA-44.**
 
-[Open the signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
+[Live website](https://latticewake.ruddychutney32.chatgpt.site/) · [Open the signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
 
 Try signing 0.25 test SOL in the lab, then choose **Alter fee signature**. The sender still passes. The fee payer fails. Restore the signature and choose **Save proof** to try the same transaction in LiteSVM.
 
@@ -12,7 +12,11 @@ Try signing 0.25 test SOL in the lab, then choose **Alter fee signature**. The s
 
 Use Node.js 24.15 or newer in the 24.x series, with npm, on Linux or macOS (x64 or arm64). On Windows, use a supported Linux distribution in WSL. The native LiteSVM package determines platform support.
 
+Clone the project with Git or extract the [source ZIP](https://latticewake.ruddychutney32.chatgpt.site/latticewake.zip). If you already have the files, start at `npm ci` in the project folder.
+
 ```sh
+git clone https://github.com/AbraHamAHamster/latticewake.git
+cd latticewake
 npm ci
 npm run check
 npm test
