@@ -142,7 +142,7 @@ test('the wallet signs the exact swap and both bound ML-DSA-44 proofs verify ind
 
 test('exchange navigation, chart, favorites, quote, approval, transaction and lab import work together', async (t) => {
   const { window } = new JSDOM(readFileSync('web/index.html', 'utf8'), {
-    url: 'https://example.test/',
+    url: 'https://example.test/#swap',
     pretendToBeVisual: true,
   })
   t.after(() => window.close())

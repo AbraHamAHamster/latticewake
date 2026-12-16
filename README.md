@@ -1,18 +1,18 @@
 # <img src="web/public/mark.svg" width="32" alt=""> Latticewake
 
-**Explore Solana markets, swap with Jupiter and launch on Pump.fun. Verify the signed transaction in the ML-DSA-44 lab.**
+**Sign a Solana test transfer with ML-DSA-44 and verify the sender and fee payer separately.**
 
-[Swap](https://latticewake.ruddychutney32.chatgpt.site/#swap) · [Explore tokens](https://latticewake.ruddychutney32.chatgpt.site/#explore) · [Open the signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Pump.fun launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
+[Transactions](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad) · [Swap](https://latticewake.ruddychutney32.chatgpt.site/#swap) · [Explore tokens](https://latticewake.ruddychutney32.chatgpt.site/#explore) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
 
-## Exchange
+[![Post-quantum transactions in the Latticewake signing lab](web/public/latticewake.png)](https://latticewake.ruddychutney32.chatgpt.site/)
 
-**Swaps and launches spend real funds on Solana mainnet.** The browser creates two temporary ML-DSA-44 key pairs for each transaction. Your wallet serves as both sender and fee payer. Solana checks the wallet signature while the app checks both additional signatures locally. The two temporary keys do not provide independent authorization by two people.
+## Transactions
 
-- Search by mint, follow the latest Pump.fun listings, sort by volume, save a watchlist, or inspect line and candlestick charts.
-- Choose a pair to open a Jupiter direct swap. Review slippage, minimum output, exact mints, simulation results, account rent and network fees before approving.
-- Download the proof from **Swap activity** or the launch receipt. In **Signing lab**, select **Verify proof** and choose that JSON file. Check Explorer for settlement.
+Open **Transactions** and select **Sign & verify** to sign 0.25 test SOL. You can do this without connecting a wallet. Choose **Alter fee signature** to see the sender pass verification while the fee payer fails. Restore the signature and choose **Save proof** to run the same transfer in LiteSVM.
 
-Read the [exchange guide](docs/exchange.md) for the trade flow, external services, supported routes and security limits.
+The two rings represent the sender and the fee payer. Move your pointer over them to tilt the 3D model. The pause button stops the motion, and the model starts paused if you prefer reduced motion.
+
+The lab creates new test keys each time you open it. Click any account address to copy it. **History** keeps the last ten signed or imported proofs in this tab until you clear them or reload. The site stores your theme preference and watchlist locally. Launch receipts and the last ten swap proofs stay in the tab’s session storage for status checks.
 
 ## Pump.fun launchpad
 
@@ -20,11 +20,15 @@ Read the [exchange guide](docs/exchange.md) for the trade flow, external service
 
 Use **Use IPFS** with a public metadata JSON file CID, or start in **New token** to prepare one. You can pin the image and JSON yourself through Pinata. [Launch instructions and optional hosted uploads](docs/launchpad.md) cover both paths, wallet support, testing and limitations.
 
-## Signing lab
+## Exchange
 
-The sandbox requires ML-DSA-44 signatures from both the sender and the fee payer. Try signing 0.25 test SOL in the lab, then choose **Alter fee signature**. The sender still passes. The fee payer fails. Restore the signature and choose **Save proof** to try the same transaction in LiteSVM.
+**Swaps and launches spend real funds on Solana mainnet.** The browser creates two temporary ML-DSA-44 key pairs for each transaction. Your wallet serves as both sender and fee payer. Solana checks the wallet signature while the app checks both additional signatures locally. The two temporary keys do not provide independent authorization by two people.
 
-The lab creates new test keys each time you open it. Click any account address to copy it. **History** keeps the last ten signed or imported proofs in this tab until you clear them or reload. The site stores your theme preference and watchlist locally. Launch receipts and the last ten swap proofs stay in the tab’s session storage for status checks.
+- Search by mint, follow the latest Pump.fun listings, sort by volume, save a watchlist, or inspect line and candlestick charts.
+- Choose a pair to open a Jupiter direct swap. Review slippage, minimum output, exact mints, simulation results, account rent and network fees before approving.
+- Download the proof from **Swap activity** or the launch receipt. Under **Transactions**, select **Verify proof** and choose that JSON file. Check Explorer for settlement.
+
+Read the [exchange guide](docs/exchange.md) for the trade flow, external services, supported routes and security limits.
 
 ## Start locally
 

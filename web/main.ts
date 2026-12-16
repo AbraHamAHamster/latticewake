@@ -1,8 +1,9 @@
+import { mountMotion } from './motion.ts'
 import { PROOF_VERSION, verifyReceipt } from '../src/approvals.ts'
 import {
   createIcons, createElement, History, PenLine, UserRound, Wallet, Download, FileUp, Copy,
   RefreshCw, LockKeyhole, Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX,
-  Terminal, ChevronRight, Coins, Info, Star, ChartLine, ChartCandlestick, ArrowDownUp, ChevronDown, ShieldCheck, Search, Settings2, Rocket,
+  Terminal, ChevronRight, Coins, Info, Star, ChartLine, ChartCandlestick, ArrowDownUp, ChevronDown, ShieldCheck, Search, Settings2, Rocket, Fingerprint, BookOpen, Pause, Play,
 } from 'lucide'
 import {
   approve, assemble, createDraft, createSigner, fingerprint, inspectProof, MAX_FILE,
@@ -11,7 +12,7 @@ import {
 
 createIcons({ icons: {
   History, PenLine, UserRound, Wallet, Download, FileUp, Copy, RefreshCw, LockKeyhole,
-  Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX, Terminal, Coins, Info, Star, ChartLine, ChartCandlestick, ArrowDownUp, ChevronDown, ShieldCheck, Search, Settings2, Rocket,
+  Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX, Terminal, Coins, Info, Star, ChartLine, ChartCandlestick, ArrowDownUp, ChevronDown, ShieldCheck, Search, Settings2, Rocket, Fingerprint, BookOpen, Pause, Play,
 } })
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -36,7 +37,7 @@ function setTheme(light: boolean) {
   const name = light ? 'Use dark theme' : 'Use light theme'
   el('theme').setAttribute('aria-label', name)
   el('theme').title = name
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#f6f8fa' : '#0c0e11')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#f6f8f7' : '#090b0b')
 }
 setTheme(document.documentElement.dataset.theme === 'light')
 el('theme').onclick = () => {
@@ -68,8 +69,8 @@ for (const modal of select<HTMLDialogElement>('dialog')) {
 
 function route() {
   const target = window.location.hash.slice(1)
-  const page = target === 'run' ? 'protocol' : target === 'overview' ? 'lab' :
-    ['lab','explore','launchpad','protocol','faq'].includes(target) ? target : 'swap'
+  const page = target === 'run' ? 'protocol' :
+    ['swap','explore','launchpad','protocol','faq'].includes(target) ? target : 'lab'
   const mainnet = ['swap','explore','launchpad'].includes(page)
   el('markets').hidden = page !== 'swap' && page !== 'explore'
   document.body.dataset.page = page
@@ -83,7 +84,7 @@ function route() {
   el('network').classList.toggle('mainnet', mainnet)
   put('network-label', mainnet ? 'Mainnet' : 'Sandbox')
   document.title = 'Latticewake — ' + (page === 'faq' ? 'FAQ' : el(page + '-title').textContent)
-  if (target) {
+  if (target || document.documentElement.scrollTop) {
     const section = el(target === 'run' ? 'run' : 'content')
     section.focus({ preventScroll: true })
     if (target === 'run') section.scrollIntoView?.({ block: 'start' })
@@ -151,7 +152,14 @@ function status(label: string, description: string, valid?: boolean) {
   put('verdict', label)
   put('report', description)
   if (valid === undefined) delete el('results').dataset.result
-  else el('results').dataset.result = valid ? 'valid' : 'invalid'
+  else {
+    el('results').dataset.result = valid ? 'valid' : 'invalid'
+    if (document.documentElement.dataset.motion === 'playing') {
+      el('results').querySelector('.art')?.animate?.(
+        [{ opacity:.65,transform:'scale(.91)' },{opacity:1,transform:'scale(1.035)',offset:.6},{transform:'scale(1)'}],
+        { duration:480,easing:'ease-out' })
+    }
+  }
 }
 
 function reset() {
@@ -190,16 +198,23 @@ function newKeys() {
     put(id + '-addr', short(address))
     el(id + '-addr').parentElement!.title = address
   }
-  avatar('sender', draft.sender.address, ['#36ab93', '#93f0c5', '#176558'])
-  avatar('recipient', draft.recipient, ['#9574eb', '#d9c8ff', '#56389b'])
-  avatar('feePayer', draft.feePayer.address, ['#ed9751', '#ffdc94', '#a75325'])
+  avatar('sender', draft.sender.address, ['#39bd8e', '#a8ffe0', '#10735a'])
+  avatar('recipient', draft.recipient, ['#818e8b', '#e9efec', '#46534f'])
+  avatar('feePayer', draft.feePayer.address, ['#28695a', '#6fceb1', '#143d33'])
   el<HTMLButtonElement>('sign').disabled = false
   reset()
 }
 function generateKeys(announce = false) {
   try {
     newKeys()
-    if (announce) toast('New test keys generated')
+    if (announce) {
+      if (document.documentElement.dataset.motion === 'playing') {
+        for (const avatar of select('.avatar svg')) {
+          avatar.animate?.([{opacity:0,transform:'rotate(-55deg) scale(.7)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
+        }
+      }
+      toast('New test keys generated')
+    }
   } catch {
     reset()
     put('problem', 'Key generation failed. Use a current browser with secure randomness enabled.')
@@ -434,3 +449,4 @@ zone.ondrop = e => {
   void verifyFile(e.dataTransfer?.files[0])
 }
 generateKeys()
+mountMotion()

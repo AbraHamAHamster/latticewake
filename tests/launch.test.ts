@@ -103,6 +103,7 @@ test('launchpad exports metadata, reviews, handles wallet refusal, then submits 
     click('simulate')
     await wait(() => !field('approval').hidden)
     assert.equal(text('launch-cost'), '0.003 SOL')
+    assert.equal(text('launch-check'), '2 of 2 verified')
     assert.equal(field('launch').disabled, true)
     click('launch')
     assert.equal(signed, attempt)

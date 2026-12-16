@@ -1,6 +1,6 @@
 # Latticewake exchange
 
-[Swap](https://latticewake.ruddychutney32.chatgpt.site/#swap) · [Explore](https://latticewake.ruddychutney32.chatgpt.site/#explore) · [Launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad) · [Signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab)
+[Transactions](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad) · [Swap](https://latticewake.ruddychutney32.chatgpt.site/#swap) · [Explore tokens](https://latticewake.ruddychutney32.chatgpt.site/#explore)
 
 ## Find a market
 

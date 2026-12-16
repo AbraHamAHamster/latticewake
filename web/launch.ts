@@ -47,6 +47,9 @@ function message(text: string, warn = false) {
 
 function controls() {
   const locked = busy || submitted || !!review
+  const verified = !!review || !!launchProof
+  el('launch-check').classList.toggle('verified', verified)
+  el('launch-check').querySelector('span')!.textContent = verified ? '2 of 2 verified' : 'ML-DSA-44'
   for (const item of document.querySelectorAll<HTMLInputElement>('#launchpad form input, #launchpad textarea, #launchpad form button, #launchpad .tabs button')) {
     item.disabled = locked
   }

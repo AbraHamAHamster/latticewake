@@ -1,0 +1,393 @@
+/* A graphite surface and one mint accent. Red is reserved for loss and error states. */
+:root {
+  --mint:#60efb5;
+  --star:var(--accent);
+  --beam:#69ffc7;
+}
+:root:not([data-theme="light"]) {
+  --bg:#090b0b;
+  --panel:#111414;
+  --well:#0b0e0e;
+  --edge:#282d2c;
+  --line:#242928;
+  --hover:#1b2120;
+  --border:#333a39;
+  --ink:#f5f8f7;
+  --secondary:#d4dcd9;
+  --muted:#a0aba7;
+  --faint:#8c9995;
+  --accent:var(--mint);
+  --tint:#123028;
+  --tint-line:#285649;
+  --grid:#9ee4ce22;
+  --halo:#1acc9619;
+  --vessel:#101212;
+}
+:root[data-theme="light"] {
+  --bg:#f6f8f7;
+  --panel:#fff;
+  --well:#f4f7f6;
+  --edge:#dfe6e3;
+  --line:#e3eae7;
+  --hover:#e9efed;
+  --border:#d0dcd7;
+  --ink:#101715;
+  --muted:#56645e;
+  --secondary:#34453f;
+  --accent:#007654;
+  --grid:#02674925;
+  --halo:#16d79822;
+  --vessel:#fbfcfb;
+  --down:#be334d;
+  --star:var(--accent);
+}
+body {overflow-x:clip}
+header {border-color:var(--line)}
+.header-row,.shell:has(> #lab),footer .shell {width:min(91%,1216px)}
+.header-row {height:74px}
+.header-row .brand {font-size:1.32rem;gap:9px;letter-spacing:-.052em}
+.header-row .brand img {width:32px;filter:drop-shadow(0 0 11px var(--halo))}
+#nav {gap:clamp(24px,2.6vw,38px);margin-left:clamp(40px,5vw,80px)}
+#nav a span {margin-left:.23em}
+#nav a {font-size:.9375rem;letter-spacing:-.015em}
+#nav a[aria-current]::after {height:2px;box-shadow:0 -4px 17px var(--tint-line)}
+#network {margin-right:2px}
+#network-label {font-size:.875rem}
+#connect.btn {padding-inline:17px;min-height:40px}
+[data-page="lab"] #connect.btn,[data-page="protocol"] #connect.btn,[data-page="faq"] #connect.btn {
+  background:var(--panel);border-color:var(--border);color:var(--ink);font-weight:540;
+}
+[data-page="lab"] #connect.btn:hover,[data-page="protocol"] #connect.btn:hover,[data-page="faq"] #connect.btn:hover {
+  border-color:var(--accent);background:var(--hover);
+}
+.github.btn.small svg {width:20px;height:20px}
+.github.btn.small:hover {color:var(--ink)}
+#nav a:focus-visible,.foot-links a:focus-visible {outline-offset:-1px}
+#theme {order:0}
+#theme svg {width:19px;height:19px}
+#launchpad .network-tag {color:var(--accent);background:var(--tint)}
+button:focus-visible,a:focus-visible {outline-color:var(--accent)}
+.btn.primary {position:relative;isolation:isolate}
+.btn.primary:not(:disabled):hover {background:#8ff9ce}
+.btn.primary:disabled {cursor:not-allowed}
+#sign:hover {box-shadow:0 4px 24px var(--halo)}
+[data-page="lab"] main {padding-top:0;padding-bottom:44px}
+.signing-hero {
+  --height:clamp(294px,min(30.5vw,41svh),395px);
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  min-height:var(--height);isolation:isolate;position:relative;
+}
+.signing-copy {padding:32px 0 35px;position:relative;z-index:1}
+.eyebrow {
+  display:flex;align-items:center;gap:11px;color:var(--accent);
+  font:500 .8125rem/1.45 var(--mono);letter-spacing:.115em;text-transform:uppercase;
+}
+.eyebrow::before {content:"";width:27px;height:1px;background:currentColor}
+#lab-title,#launchpad-title {
+  font-size:clamp(3.15rem,min(5.4vw,8.1svh),4.8rem);font-weight:590;
+  line-height:1.01;letter-spacing:-.068em;
+  margin:18px 0 19px -.045em;text-wrap:balance;
+}
+#lab-title span {display:block;color:var(--accent)}
+.signing-copy p,.launch-intro p {
+  max-width:45ch;font-size:clamp(1rem,1.28vw,1.125rem);line-height:1.55;
+  font-weight:425;letter-spacing:-.012em;color:var(--muted);text-wrap:pretty;
+}
+.signing-copy strong {font-weight:530;color:var(--secondary);white-space:nowrap}
+.sculpture-stage {
+  position:relative;display:grid;place-items:center;min-width:0;align-self:stretch;
+}
+.sculpture-stage::before,.sculpture-stage::after,.preview-stage::before,.launch-invite::before {
+  content:"";position:absolute;pointer-events:none;
+}
+.sculpture-stage::before {
+  inset:0 -7% 0 -14%;background:radial-gradient(ellipse 63% 67% at 49% 53%,var(--halo),transparent 76%);z-index:-1;
+}
+.sculpture-stage::after,.preview-stage::before {
+  background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(ellipse closest-side,#0004 15%,#0009 62%,transparent 100%);
+  inset:-3% -11% 0 -14%;z-index:-1;
+}
+.object {position:relative;user-select:none;touch-action:pan-y;isolation:isolate}
+.object :is(.still,canvas) {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.object.rendered .still,.object:not(.rendered) canvas {visibility:hidden}
+#signing-rings {width:min(100%, calc(var(--height) * 1.51));aspect-ratio:236/148}
+#signing-rings::before {
+  content:"";position:absolute;left:15%;right:15%;top:85%;bottom:1%;
+  background:radial-gradient(closest-side,#0008,transparent);opacity:.55;z-index:-1;
+}
+[data-theme="light"] #signing-rings::before {opacity:.18}
+.motion-switch {
+  display:grid;place-items:center;color:var(--muted);width:34px;height:34px;
+  background:var(--panel);border:1px solid var(--edge);border-radius:50%;position:absolute;right:0;bottom:9%;
+}
+.motion-switch:hover {background:var(--hover);color:var(--ink);border-color:var(--border)}
+.motion-switch svg {height:14px;width:14px;fill:currentColor;stroke-width:1.25}
+.motion-switch .lucide-play,[data-motion="paused"] .motion-switch .lucide-pause {display:none}
+[data-motion="paused"] .motion-switch .lucide-play {display:block}
+.callout {
+  font:500 .8125rem/1.5 var(--mono);color:var(--secondary);letter-spacing:.02em;
+  position:absolute;width:17%;white-space:nowrap;pointer-events:none;
+}
+.callout svg {display:block;width:100%;height:auto;overflow:visible;fill:none}
+.callout path {stroke:currentColor;stroke-opacity:.52;stroke-width:1;vector-effect:non-scaling-stroke}
+.callout circle {fill:var(--ink);stroke:var(--well);stroke-width:1;vector-effect:non-scaling-stroke}
+.party-a {left:4%;top:12%;display:flex;flex-direction:column;gap:4px}
+.party-b {right:5%;bottom:12%;display:flex;flex-direction:column-reverse;gap:4px;align-items:end}
+.party-b svg {transform:rotate(180deg)}
+#lab:has(.check-state[data-state="valid"] #sender-status) .party-a,
+#lab:has(.check-state[data-state="valid"] #feePayer-status) .party-b {color:var(--accent)}
+#lab:has(.check-state[data-state="invalid"] #sender-status) .party-a,
+#lab:has(.check-state[data-state="invalid"] #feePayer-status) .party-b {color:var(--error)}
+
+/* One desk, with the transaction and its checks side by side. */
+.signing-desk {
+  --gutter:clamp(22px,2.2vw,31px);
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-radius:21px;
+  border:1px solid var(--edge);background:var(--panel);box-shadow:0 14px 38px #00000008;
+}
+.signing-desk .panel {border:0;background:transparent;box-shadow:none;border-radius:0}
+.signing-desk .results {background:var(--vessel);border-left:1px solid var(--edge);border-radius:0 20px 20px 0}
+.signing-desk .bar {height:64px}
+.signing-desk .bar h2 {font-size:1.0625rem;font-weight:560}
+.signing-desk .tabs {gap:27px}
+.signing-desk .tabs button {font-size:1rem}
+#history {margin-right:-8px;color:var(--muted);width:34px;height:34px}
+#history svg {width:18px;height:18px}
+#history:hover {color:var(--accent)}
+.signing-desk .meter {gap:13px}
+.signing-desk .segments {margin-right:2px}
+.signing-desk .segments b {width:18px;height:5px}
+.signing-desk #composer {padding-block:22px 25px}
+.signing-desk .amount-box {border-radius:14px;padding:15px 18px 16px}
+.signing-desk .amount-value {margin-block:6px 12px}
+.signing-desk #amount {height:51px}
+.signing-desk .currency {font-size:1.125rem}
+.signing-desk .currency svg {width:29px;height:29px}
+.signing-desk .presets button {min-width:61px}
+.signing-desk .accounts {padding-block:13px 17px}
+.signing-desk .accounts .row {min-height:45px}
+.signing-desk .avatar {width:21px;height:21px}
+.signing-desk .status {padding:9px 0 18px}
+.signing-desk .art {max-width:432px;flex:none}
+.signing-desk .results[data-result] .art {max-width:330px}
+.signing-desk .results[data-result] .status {padding-block:4px 13px}
+.signing-desk .art .beam {
+  position:absolute;top:50%;left:2%;width:37%;height:2px;opacity:.9;
+  background:linear-gradient(to right,transparent 10%,var(--beam) 43%,transparent 44%) 90% 0/250% 100% no-repeat;
+  mask-image:linear-gradient(to right,transparent 3%,#000 64%,transparent 99%);
+}
+.signing-desk .art .beam.back {left:auto;right:2%;transform:scaleX(-1)}
+.signing-desk #verdict {font-size:1.42rem;letter-spacing:-.035em;font-weight:590}
+.signing-desk .checks .row {min-height:57px}
+.signing-desk .checks {margin-bottom:17px}
+.signing-desk .results[data-result] .checks {margin-bottom:8px}
+.signing-desk #tools {margin-bottom:23px}
+.signing-desk .check-state[data-state="valid"] {color:var(--accent)}
+#sign {font-weight:625;letter-spacing:-.013em}
+#sign svg {width:20px;height:20px;stroke-width:1.9}
+.lab-links {display:flex;align-items:center;gap:22px}
+.lab-links a:hover {color:var(--accent)}
+.lab-links svg {color:var(--muted)}
+.launch-invite {
+  margin-top:36px;position:relative;display:flex;align-items:center;gap:24px;overflow:hidden;
+  padding:20px 34px 20px 24px;background:var(--panel);border:1px solid var(--edge);
+  border-radius:20px;isolation:isolate;
+}
+.launch-invite::before {inset:0;z-index:-1;background:radial-gradient(ellipse 280px 135px at 6% 50%,var(--halo),transparent)}
+.launch-invite .token-still {width:116px;flex:none}
+.launch-invite img {display:block;width:100%;height:auto;transform:rotate(19deg);transition:transform .5s ease}
+.launch-invite h2 {font-size:1.46rem;letter-spacing:-.042em;font-weight:585}
+.launch-invite p {font-size:1rem;line-height:1.55;color:var(--muted);margin-top:6px;text-wrap:pretty}
+.launch-invite a {margin-left:auto;color:var(--accent);font-weight:565;border-color:var(--tint-line);background:var(--tint)}
+.launch-invite a:hover {border-color:var(--accent);background:var(--tint)}
+
+/* The second destination is a creator workspace with a minted preview. */
+[data-page="launchpad"] main {padding-top:clamp(32px,4vw,60px)}
+#launchpad-title {font-size:clamp(2.6rem,4.25vw,3.8rem);line-height:1.08;margin-block:14px 12px}
+#launchpad-title span {color:var(--accent)}
+.launch-intro {margin-bottom:32px}
+.launch-intro p {max-width:none}
+.launch-grid {grid-template-columns:1.08fr 1fr}
+.launch-grid .panel {border-radius:20px}
+.launch-grid .coin-fields input,.launch-grid .coin-fields textarea {border-color:var(--edge);border-radius:11px}
+.launch-grid .coin-fields :is(input,textarea):focus {border-color:var(--accent)}
+.launch-grid .coin-fields label {font-size:.9375rem;font-weight:510}
+#launch-review {position:sticky;top:18px;background:var(--vessel)}
+#launch-review .coin-preview {padding-top:14px}
+.preview-stage {position:relative;isolation:isolate;margin-bottom:10px}
+.preview-stage::before {inset:0 0 -6% 0;background-size:32px 32px;opacity:.65}
+#launch-token {aspect-ratio:1;width:clamp(132px,12vw,173px);margin-inline:auto}
+.preview-stage:has(#preview-image:not([hidden])) :is(.object,.motion-switch) {display:none}
+#preview-image {display:block;width:124px;height:124px;margin:15px auto;border-radius:50%;object-fit:cover;box-shadow:0 0 0 5px var(--well)}
+#launch-check {display:flex;align-items:center;gap:7px}
+#launch-check svg {width:17px;height:17px;color:var(--accent)}
+#launch-check.verified {color:var(--accent)}
+.launch-review .launch-stats .row {padding:12px 0}
+.launch-review .launch-controls {padding-top:7px}
+#preview-name {font-weight:575}
+#preview-symbol {font-family:var(--mono);font-size:.875rem}
+@media(min-width:821px) and (max-height:840px) {
+  .header-row {height:66px}
+  .signing-hero {--height:clamp(252px,min(29vw,38svh),315px)}
+  .signing-copy {padding-block:22px}
+  #lab-title {font-size:clamp(2.85rem,min(5.3vw,7.6svh),4rem);margin-block:12px 14px}
+  .signing-copy p {font-size:1rem;max-width:47ch}
+  .signing-desk .bar {height:54px}
+  .signing-desk #composer {padding-block:16px 20px}
+  .signing-desk .amount-box {padding:12px 16px}
+  .signing-desk .amount-value {margin-block:3px 9px}
+  .signing-desk #amount {height:44px}
+  .signing-desk .presets button {height:28px}
+  .signing-desk .accounts {padding-block:9px 11px}
+  .signing-desk .accounts .row {min-height:40px}
+  .signing-desk .art {max-width:337px}
+  .signing-desk .results[data-result] .art {max-width:245px}
+  .signing-desk .checks .row {min-height:48px}
+  .signing-desk .checks {margin-bottom:10px}
+  .signing-desk .status {padding-block:4px 13px}
+  .signing-desk #tools {margin-bottom:18px}
+  #sign {min-height:47px}
+  .lab-note {margin-top:14px}
+}
+@media(max-width:1180px) {
+  .header-row,.shell:has(> #lab),footer .shell {width:93%}
+  #nav {gap:24px;margin-left:36px}
+  .signing-copy p {max-width:41ch}
+}
+@media(max-width:1000px) {
+  #nav {gap:18px;margin-left:22px}
+  #nav a {font-size:.875rem}
+  .header-row .brand {font-size:1.16rem}
+  .signing-desk {--gutter:19px}
+  .signing-desk .tabs {gap:19px}
+  .signing-desk .tabs button {font-size:.9375rem}
+  .signing-desk .art {width:94%}
+  .signing-desk .meter {gap:9px}
+  .callout {font-size:.75rem}
+  .party-b {right:8%;bottom:14%}
+  .motion-switch {width:29px;height:29px;right:-4px;bottom:6%}
+}
+@media(max-width:920px) {
+  .header-row {height:auto}
+  #nav {margin-left:0;gap:8px}
+  #nav a[aria-current="page"]::after {left:0;right:0}
+  #network {display:none}
+  #network.mainnet {display:none}
+  .header-row .brand {font-size:1.22rem}
+  #connect.btn {min-height:37px}
+  .launch-invite {padding-inline:16px 25px;gap:14px}
+  .launch-invite p {font-size:.9375rem}
+  .launch-grid .bar {height:60px}
+}
+@media(max-width:820px) {
+  main.shell:has(> #lab),footer .shell,.header-row {width:min(92%,650px)}
+  .signing-hero {--height:272px;grid-template-columns:1fr 1fr}
+  #lab-title {font-size:clamp(2.35rem,5.65vw,2.78rem);margin:12px 0}
+  .signing-copy p {font-size:1rem;line-height:1.48}
+  .signing-copy {padding-block:25px}
+  .eyebrow {font-size:.75rem;gap:8px}
+  .party-b {right:10%;bottom:10%}
+  .party-a {left:5%;top:7%}
+  .sculpture-stage::after {inset:0 -7% 0 -13%;background-size:30px 30px}
+  .signing-desk {grid-template-columns:minmax(0,1fr);--gutter:24px}
+  .signing-desk .results {border-radius:0 0 20px 20px;border-left:0;border-top:1px solid var(--edge)}
+  .signing-desk .bar {height:58px}
+  .signing-desk .tabs {gap:24px}
+  .signing-desk .status {padding-block:10px 24px}
+  .signing-desk .checks .row {min-height:52px}
+  .signing-desk .art {max-width:358px}
+  .signing-desk .results[data-result] .art {max-width:295px}
+  .launch-invite {display:grid;grid-template-columns:100px 1fr;gap:14px 20px;padding:22px}
+  .launch-invite .token-still {width:100%;grid-row:1/3}
+  .launch-invite a {margin-left:0;justify-self:start;font-size:.875rem;min-height:40px}
+  .launch-grid {grid-template-columns:minmax(0,1fr)}
+  #launch-review {position:relative;top:auto}
+  .lab-note {font-size:.875rem;flex-wrap:wrap}
+}
+@media(max-width:645px) {
+  .signing-hero {grid-template-columns:minmax(0,1fr);--height:auto;padding-bottom:4px}
+  .signing-copy {padding:31px 0 0;text-align:center}
+  .eyebrow {justify-content:center;font-size:.75rem;letter-spacing:.1em}
+  .eyebrow::after {content:"";height:1px;width:22px;background:currentColor}
+  .eyebrow::before {width:22px}
+  #lab-title {font-size:clamp(2.65rem,11.2vw,3.3rem);margin-block:13px}
+  .signing-copy p {max-width:38ch;margin-inline:auto;font-size:1rem;line-height:1.48}
+  .sculpture-stage {margin-block:5px 8px}
+  #signing-rings {width:min(89%,345px)}
+  .party-a {left:0;top:8%}
+  .party-b {right:4%;bottom:7%}
+  .callout {width:20%}
+  .motion-switch {right:2px;bottom:auto;top:5%;width:31px;height:31px}
+  .callout span {font-size:.75rem}
+  .header-row .brand {font-size:1.1rem;gap:7px}
+  .header-row .brand img {width:27px}
+  #connect.btn {padding-inline:10px;margin-left:4px}
+  #nav a {font-size:.875rem}
+  #nav a span {display:none}
+  .signing-desk {--gutter:18px;border-radius:16px}
+  .signing-desk #composer {padding-block:18px 20px}
+  .signing-desk .amount-box {padding:13px 14px}
+  .signing-desk .presets button {min-width:0;flex:1}
+  .signing-desk .amount-value {margin-block:4px 10px}
+  .signing-desk .accounts {padding-block:10px 14px}
+  .signing-desk .accounts .row {min-height:45px}
+  .signing-desk .checks .row {min-height:49px}
+  .signing-desk .results {border-radius:0 0 16px 16px}
+  .signing-desk .bar {height:56px}
+  .signing-desk .tabs {gap:17px}
+  .signing-desk #amount {height:46px}
+  .signing-desk .art {max-width:307px}
+  .signing-desk .checks {margin-bottom:10px}
+  .signing-desk .results[data-result] .art {max-width:258px}
+  .signing-desk #verdict {font-size:1.25rem}
+  .launch-intro .eyebrow {justify-content:start}
+  .launch-intro .eyebrow::after {display:none}
+  .launch-intro {margin-bottom:23px}
+  #launchpad-title {font-size:clamp(2rem,9vw,2.76rem)}
+  #launchpad {--gutter:18px}
+  .launch-invite {grid-template-columns:1fr 80px;padding:20px;gap:2px 8px;margin-top:24px}
+  .launch-invite h2 {font-size:1.21rem}
+  .launch-invite p {font-size:.875rem}
+  .launch-invite .token-still {grid-column:2;grid-row:1/3}
+  .launch-invite a {font-size:.875rem;margin-top:15px;padding-inline:14px}
+  .launch-invite::before {background:radial-gradient(ellipse 170px 130px at 90% 50%,var(--halo),transparent)}
+  .lab-note {justify-content:center}
+}
+@media(max-width:420px) {
+  main.shell:has(> #lab),footer .shell,.header-row {width:94%}
+  .signing-copy {padding-top:24px}
+  .signing-copy p {padding-inline:5px}
+  #nav a {font-size:.8125rem}
+  .signing-desk .tabs button {font-size:.875rem}
+  .signing-desk .tabs {gap:14px}
+  .header-row .brand {font-size:1.05rem;gap:6px}
+  #signing-rings {width:min(88%,304px)}
+  .callout {width:21%}
+  .party-b {bottom:6%;right:3%}
+  .signing-desk .meter {font-size:.8125rem}
+}
+@media(max-width:365px) {
+  .header-row .brand {font-size:0;gap:0}
+  #nav a {font-size:.78rem;gap:3px}
+  .signing-desk,#launchpad {--gutter:13px}
+  .signing-desk .segments {display:none}
+  #lab-title {font-size:2.3rem}
+  .signing-desk .currency {font-size:1rem}
+  .launch-invite {grid-template-columns:1fr 64px;padding:16px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  :root:not([data-motion="paused"]) .object:not(.rendered) .still {animation:drift 6s ease-in-out infinite}
+  :root:not([data-motion="paused"]) .art .beam {animation:transmit 3.7s cubic-bezier(.36,0,.64,1) infinite}
+  :root:not([data-motion="paused"]) .art .beam.back {animation-delay:.08s}
+  :root:not([data-motion="paused"]) .results[data-result="valid"] .segments b {animation:confirm .34s ease-out}
+  :root:not([data-motion="paused"]) .results[data-result="valid"] .segments b:nth-child(2) {animation-delay:.08s}
+  :root:not([data-motion="paused"]) .launch-invite:hover img {transform:rotate(3deg) translateY(-3px)}
+  :root:not([data-motion="paused"]) .signing-copy,:root:not([data-motion="paused"]) .launch-intro {animation:lift .5s ease-out}
+  :root:not([data-motion="paused"]) .signing-desk {animation:lift .5s .075s ease-out backwards}
+  .callout,.segments b,.launch-invite img,.btn {transition:background-color .2s,color .2s,border-color .2s,box-shadow .25s,transform .35s}
+  @keyframes transmit {0% {background-position:100% 0} 64%,100% {background-position:0 0}}
+  @keyframes drift {0%,100% {transform:translateY(-1.2%)} 50% {transform:translateY(1.2%)}}
+  @keyframes confirm {from {transform:scaleX(.2);opacity:.45} to {transform:scaleX(1);opacity:1}}
+  @keyframes lift {from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:translateY(0)}}
+}

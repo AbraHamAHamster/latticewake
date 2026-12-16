@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d10">
-  <title>Latticewake — Swap</title>
-  <meta name="description" content="Explore Solana tokens, swap with Jupiter and launch on Pump.fun with local ML-DSA-44 approvals.">
-  <meta property="og:title" content="Latticewake — Solana exchange">
-  <meta property="og:description" content="Explore tokens, swap on Solana and launch on Pump.fun.">
+  <meta name="theme-color" content="#090b0b">
+  <title>Latticewake — Post-quantum transactions</title>
+  <meta name="description" content="Sign a test transfer with ML-DSA-44 for both sender and fee payer. Launch on Pump.fun and swap on Solana with local verification.">
+  <meta property="og:title" content="Latticewake — Post-quantum transactions">
+  <meta property="og:description" content="Verify sender and fee payer signatures in the Solana signing lab, then explore the Pump.fun launchpad.">
   <meta property="og:image" content="https://latticewake.ruddychutney32.chatgpt.site/latticewake.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -16,17 +16,18 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./launch.css">
   <link rel="stylesheet" href="./exchange.css">
+  <link rel="stylesheet" href="./design.css">
 </head>
-<body>
+<body data-page="lab">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="shell header-row">
-      <a class="brand" href="#swap"><img src="/mark.svg" width="34" height="31" alt="">Latticewake</a>
+      <a class="brand" href="#lab"><img src="/mark.svg" width="34" height="31" alt="">Latticewake</a>
       <nav id="nav" aria-label="Main">
-        <a href="#swap" aria-current="page">Swap</a>
-        <a href="#explore">Explore tokens</a>
+        <a href="#lab" aria-current="page">Transactions</a>
         <a href="#launchpad">Launchpad</a>
-        <a href="#lab">Signing lab</a>
+        <a href="#swap">Swap</a>
+        <a href="#explore">Explore<span> tokens</span></a>
       </nav>
       <div class="header-tools">
         <span class="sandbox" id="network"><span></span><span id="network-label">Sandbox</span></span>
@@ -41,7 +42,230 @@
   </header>
 
   <main class="shell" id="content" tabindex="-1">
-    <section id="swap" class="page" aria-labelledby="swap-title">
+    <section class="page" id="lab" aria-labelledby="lab-title">
+      <div class="signing-hero">
+        <div class="signing-copy">
+          <div class="eyebrow">Solana signing lab</div>
+          <h1 id="lab-title">Post-quantum <span>transactions</span></h1>
+          <p>Sign a test transfer and verify <strong>ML-DSA-44</strong> signatures from both the sender and the fee payer.</p>
+        </div>
+        <div class="sculpture-stage">
+          <div class="object" id="signing-rings" aria-hidden="true">
+            <img class="still" src="/links.webp" width="1246" height="755" fetchpriority="high" alt="">
+            <div class="callout party-a"><span>Sender</span>
+              <svg viewBox="0 0 98 42"><path d="M0 1 H65 L96 39"/><circle cx="96" cy="39" r="3"/></svg>
+            </div>
+            <div class="callout party-b"><span>Fee payer</span>
+              <svg viewBox="0 0 98 42"><path d="M0 1 H65 L96 39"/><circle cx="96" cy="39" r="3"/></svg>
+            </div>
+          </div>
+          <button class="motion-switch" type="button" title="Pause animation" aria-label="Pause animation" hidden><i data-lucide="pause"></i><i data-lucide="play"></i></button>
+        </div>
+      </div>
+      <div class="workbench signing-desk">
+        <section class="panel transfer" aria-label="Transfer or proof file">
+          <div class="bar">
+            <div class="tabs" role="group" aria-label="Lab mode">
+              <button id="sign-mode" aria-pressed="true">Sign transfer</button>
+              <button id="verify-mode" aria-pressed="false">Verify proof</button>
+            </div>
+            <button class="action muted" id="refresh" type="button" title="Generate new sender, recipient and fee payer keys">
+              <i data-lucide="refresh-cw"></i>New keys
+            </button>
+          </div>
+          <form id="composer" novalidate>
+            <div class="amount-box">
+              <div class="row amount-meta">
+                <label for="amount">Amount</label>
+                <span id="amount-hint">Test SOL · Max 1</span>
+              </div>
+              <div class="row amount-value">
+                <input id="amount" value="0.25" placeholder="0.00" maxlength="12" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="amount-hint problem" required>
+                <span class="currency">
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+
+                    <circle cx="16" cy="16" r="16" fill="#222827"/>
+                    <path d="M9.7 8.3h16l-3.5 3.8h-16zM6.2 14.1h16l3.5 3.8h-16zM9.7 19.9h16l-3.5 3.8h-16z" fill="#f0f5f3"/>
+                  </svg>SOL
+                </span>
+              </div>
+              <div class="presets" role="group" aria-label="Preset SOL amounts">
+                <button type="button" data-amount="0.1" aria-pressed="false">0.1</button>
+                <button type="button" data-amount="0.25" aria-pressed="true">0.25</button>
+                <button type="button" data-amount="0.5" aria-pressed="false">0.5</button>
+                <button type="button" data-amount="1" aria-pressed="false">Max</button>
+              </div>
+            </div>
+            <div id="problem" role="alert"></div>
+            <dl class="accounts">
+              <div class="row">
+                <dt><span class="avatar" id="sender-avatar"></span>Sender</dt>
+                <dd><button type="button" data-address="sender" aria-label="Copy sender address"><code id="sender-addr"></code><i data-lucide="copy"></i><i data-lucide="check"></i></button></dd>
+              </div>
+              <div class="row">
+                <dt><span class="avatar" id="recipient-avatar"></span>Recipient</dt>
+                <dd><button type="button" data-address="recipient" aria-label="Copy recipient address"><code id="recipient-addr"></code><i data-lucide="copy"></i><i data-lucide="check"></i></button></dd>
+              </div>
+              <div class="row">
+                <dt><span class="avatar" id="feePayer-avatar"></span>Fee payer</dt>
+                <dd><button type="button" data-address="feePayer" aria-label="Copy fee payer address"><code id="feePayer-addr"></code><i data-lucide="copy"></i><i data-lucide="check"></i></button></dd>
+              </div>
+            </dl>
+            <button class="btn primary" type="submit" id="sign"><i data-lucide="fingerprint"></i>Sign &amp; verify</button>
+          </form>
+          <div id="importer" hidden>
+            <label class="dropzone" for="proof-file">
+              <i data-lucide="file-up"></i>
+              <strong id="file-name">Drop a proof here</strong>
+              <span>Latticewake JSON file up to 24 KiB</span>
+              <span class="btn small">Choose file</span>
+              <input type="file" id="proof-file" accept=".json,application/json">
+            </label>
+            <p class="file-info">Check a lab transfer, swap or launch proof locally. Your file stays in this tab.</p>
+          </div>
+        </section>
+
+        <section class="panel results" id="results" aria-labelledby="verification-title" tabindex="-1">
+          <div class="bar">
+            <h2 id="verification-title">Verification</h2>
+            <div class="meter"><span id="count">0 of 2 verified</span><span class="segments" aria-hidden="true"><b></b><b></b></span>
+              <button class="icon-btn" type="button" id="history" aria-haspopup="dialog" aria-label="Signing history" title="Signing history"><i data-lucide="history"></i></button>
+            </div>
+          </div>
+          <div class="status">
+            <div class="art" aria-hidden="true">
+              <span class="beam"></span><span class="beam back"></span>
+              <svg class="print" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round">
+                <path d="M5 19A20 20 0 0 1 38 9m4 6c1.7 3.5 2 6.6 2 12M4 25l-.5 5"/>
+                <path d="M9 35c.9-3.3 1-6.9 1-11a14 14 0 0 1 28 0c0 5.8-.3 10-1.4 14M14 40c1.9-5 2-11.5 2-16a8 8 0 0 1 1.4-4.6M22 16.3a8 8 0 0 1 10 7.7v4m-.4 5c-.3 3.5-1 7-1.9 9M20 42c.9-2.4 1.3-5.3 1.6-8m.4-6v-4a2 2 0 0 1 4 0c0 6.3-.1 13-2 20"/>
+              </svg>
+              <i data-lucide="check"></i><i data-lucide="x"></i>
+            </div>
+            <div role="status" aria-atomic="true">
+              <h3 id="verdict">Awaiting signatures</h3>
+              <p id="report">Sign a transfer to check both signatures.</p>
+            </div>
+          </div>
+          <div class="checks">
+            <div class="row"><span><i data-lucide="user-round"></i>Sender signature</span><span class="check-state"><i data-lucide="clock-3"></i><i data-lucide="circle-check"></i><i data-lucide="circle-x"></i><span id="sender-status">Pending</span></span></div>
+            <div class="row"><span><i data-lucide="wallet"></i>Fee payer signature</span><span class="check-state"><i data-lucide="clock-3"></i><i data-lucide="circle-check"></i><i data-lucide="circle-x"></i><span id="feePayer-status">Pending</span></span></div>
+          </div>
+          <div id="tools" hidden>
+            <button class="btn small" id="inspect" aria-haspopup="dialog">Details</button>
+            <button class="btn small" id="tamper" aria-pressed="false">Alter fee signature</button>
+            <button class="btn small" id="download"><i data-lucide="download"></i>Save proof</button>
+          </div>
+        </section>
+      </div>
+      <div class="lab-note">
+        <p><i data-lucide="lock-keyhole"></i>Keys stay in this tab. No real SOL moves.</p>
+        <div class="lab-links"><a href="#protocol"><i data-lucide="book-open"></i>How it works</a><a href="#run"><i data-lucide="terminal"></i>Run locally</a></div>
+      </div>
+      <section class="launch-invite" aria-labelledby="invite-title">
+        <div class="token-still" aria-hidden="true"><img width="464" height="464" src="/token.webp" loading="lazy" alt=""></div>
+        <div>
+          <h2 id="invite-title">Token launchpad</h2>
+          <p>Create a token on Pump.fun with local ML-DSA-44 checks and your Solana wallet.</p>
+        </div>
+        <a class="btn" href="#launchpad"><i data-lucide="rocket"></i>Open launchpad</a>
+      </section>
+    </section>
+
+    <section id="launchpad" class="page" aria-labelledby="launchpad-title" hidden>
+      <div class="launch-intro">
+        <div class="eyebrow">Pump.fun on Solana</div>
+        <h1 id="launchpad-title">Token <span>launchpad</span></h1>
+        <p>Prepare your metadata, simulate the launch and approve it in your wallet.</p>
+      </div>
+      <div class="workbench launch-grid">
+        <section class="panel" aria-label="Coin metadata">
+          <div class="bar">
+            <div class="tabs" role="group" aria-label="Metadata source">
+              <button id="compose-coin" aria-pressed="true">New token</button>
+              <button id="use-cid" aria-pressed="false">Use IPFS</button>
+            </div>
+          </div>
+          <form class="coin-fields" id="coin-form">
+            <div class="split-fields">
+              <label>Name<input id="coin-name" required maxlength="32" autocomplete="off" placeholder="Token name"></label>
+              <label>Ticker<input id="coin-symbol" required maxlength="10" autocomplete="off" placeholder="SYMBOL"></label>
+            </div>
+            <div id="image-cid-row">
+              <label>Image CID<input id="coin-image" maxlength="256" required autocomplete="off" placeholder="bafy… or ipfs://…"></label>
+              <p class="field-note">Upload a public PNG or JPEG to <a href="https://app.pinata.cloud/" target="_blank" rel="noreferrer">Pinata</a> and paste its file CID here.</p>
+            </div>
+            <div id="image-file-row" hidden>
+              <label>Token image<input type="file" id="coin-file" accept="image/jpeg,image/png" disabled></label>
+              <p class="field-note">PNG or JPEG up to 2 MiB. Uploads are public and may persist indefinitely.</p>
+            </div>
+            <label>Description <span>Optional</span><textarea id="coin-description" rows="3" maxlength="1000" placeholder="What is your token about?"></textarea></label>
+            <label>Website <span>Optional</span><input type="url" id="coin-website" maxlength="300" autocomplete="off" placeholder="https://"></label>
+            <button class="btn primary" type="submit" id="export-coin">Download metadata</button>
+            <p id="pin-note" class="field-note">Next, pin the downloaded JSON and load it in the Use IPFS tab. No wallet needed to prepare a file.</p>
+          </form>
+          <form id="cid-form" class="coin-fields" hidden>
+            <label>Metadata CID<input id="metadata-cid" required maxlength="256" autocomplete="off" placeholder="bafy… or ipfs://…"></label>
+            <p class="field-note" id="cid-hint">Paste the CID of a public metadata JSON file with a name, symbol and IPFS image.</p>
+            <button class="btn primary" id="load-coin" type="submit">Load metadata</button>
+            <details>
+              <summary>How to pin your metadata</summary>
+              <p>Upload the JSON as a public file in <a href="https://app.pinata.cloud/" target="_blank" rel="noreferrer">Pinata</a>. Copy the CID from the file list. Use the CID for the JSON file here.</p>
+            </details>
+          </form>
+          <p role="alert" id="coin-error"></p>
+        </section>
+
+        <section class="panel launch-review" tabindex="-1" id="launch-review" aria-labelledby="preview-title">
+          <div class="bar"><h2 id="preview-title">Token preview</h2><span class="network-tag">Solana mainnet</span></div>
+          <div class="coin-preview">
+            <div class="preview-stage">
+              <div id="launch-token" class="object" aria-hidden="true">
+                <img class="still" width="464" height="464" src="/token.webp" loading="lazy" alt="">
+              </div>
+              <button class="motion-switch" type="button" title="Pause animation" aria-label="Pause animation" hidden><i data-lucide="pause"></i><i data-lucide="play"></i></button>
+              <img id="preview-image" alt="Token artwork" referrerpolicy="no-referrer" hidden>
+            </div>
+            <p class="field-note" id="image-warning" role="status" hidden>Image unavailable. Check its CID before launching.</p>
+            <h3 id="preview-name">Your token</h3>
+            <span id="preview-symbol">Ticker</span>
+            <p id="preview-description" hidden></p>
+            <a id="public-json" target="_blank" rel="noreferrer" hidden>View metadata</a>
+          </div>
+          <dl class="launch-stats">
+            <div class="row"><dt>Platform</dt><dd><a href="https://pump.fun" target="_blank" rel="noreferrer">Pump.fun</a></dd></div>
+            <div class="row"><dt>Local signatures</dt><dd id="launch-check"><i data-lucide="shield-check"></i><span>ML-DSA-44</span></dd></div>
+            <div class="row"><dt>Creator &amp; fee payer</dt><dd id="creator">Wallet required</dd></div>
+            <div class="row"><dt>Initial buy</dt><dd>0 SOL</dd></div>
+            <div class="row"><dt>Estimated SOL cost</dt><dd id="launch-cost">After simulation</dd></div>
+          </dl>
+          <div class="launch-controls">
+            <div id="approval" hidden>
+              <p>New mint</p><code id="mint-address"></code>
+              <label class="ack"><input id="accept-mainnet" type="checkbox">I understand this creates a public token and spends real SOL on mainnet.</label>
+            </div>
+            <p id="launch-note" role="status">Load public metadata to review a launch.</p>
+            <button type="button" id="simulate" class="btn primary" disabled>Review launch</button>
+            <button type="button" id="launch" class="btn primary" hidden disabled>Approve in wallet</button>
+            <button type="button" id="cancel-launch" class="action" hidden>Cancel review</button>
+            <div id="receipt" hidden>
+              <p>Mint address</p><code id="receipt-mint"></code>
+              <a id="explorer" target="_blank" rel="noreferrer">Check on Solana Explorer</a>
+              <a id="pump-link" target="_blank" rel="noreferrer" hidden>View on Pump.fun</a>
+              <button type="button" class="action" id="proof-launch" hidden>Save dual approval proof</button>
+              <button type="button" class="action" id="trade-launch" hidden>Open in Swap</button>
+              <button type="button" id="status-check" class="btn small">Refresh status</button>
+              <button type="button" id="another" class="action" hidden>Start another launch</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="lab-note">
+        <p><i data-lucide="info"></i>Both ML-DSA-44 roles are checked locally. Your wallet signs on Solana.</p>
+        <a href="#faq">Launch FAQ</a>
+      </div>
+    </section>
+
+    <section id="swap" hidden class="page" aria-labelledby="swap-title">
       <div class="trade-board">
         <section class="panel graph" aria-label="Market chart">
           <div class="row market-top">
@@ -115,7 +339,7 @@
     <section id="explore" class="page" aria-labelledby="explore-title" hidden>
       <div class="intro"><h1 id="explore-title">Explore tokens</h1><p>Find a Solana market, save it to your watchlist or open a swap.</p><a href="#launchpad" class="btn primary small"><i data-lucide="rocket"></i>Launch token</a></div>
     </section>
-    <section id="markets" aria-label="Token markets">
+    <section id="markets" hidden aria-label="Token markets">
       <div class="markets-head">
         <h2>Markets</h2>
         <div class="market-tabs" role="group" aria-label="Token lists">
@@ -136,196 +360,6 @@
         <div class="row market-foot"><span id="market-stamp"></span><a href="#explore" id="all-tokens">Explore all tokens</a></div>
       </div>
     </section>
-    <section class="page" hidden id="lab" aria-labelledby="lab-title">
-      <div class="intro">
-        <h1 id="lab-title">Signing lab</h1>
-        <p>Test post-quantum signatures on a Solana transfer with ML-DSA-44.</p>
-        <button class="btn small" id="history" type="button" aria-haspopup="dialog"><i data-lucide="history"></i>History</button>
-      </div>
-      <div class="workbench">
-        <section class="panel transfer" aria-label="Transfer or proof file">
-          <div class="bar">
-            <div class="tabs" role="group" aria-label="Lab mode">
-              <button id="sign-mode" aria-pressed="true">Sign transfer</button>
-              <button id="verify-mode" aria-pressed="false">Verify proof</button>
-            </div>
-            <button class="action muted" id="refresh" type="button" title="Generate new sender, recipient and fee payer keys">
-              <i data-lucide="refresh-cw"></i>New keys
-            </button>
-          </div>
-          <form id="composer" novalidate>
-            <div class="amount-box">
-              <div class="row amount-meta">
-                <label for="amount">Amount</label>
-                <span id="amount-hint">Limit 1 SOL</span>
-              </div>
-              <div class="row amount-value">
-                <input id="amount" value="0.25" placeholder="0.00" maxlength="12" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="amount-hint problem" required>
-                <span class="currency">
-                  <svg viewBox="0 0 32 32" aria-hidden="true">
-                    <defs><linearGradient id="sol" x1="0" y1="1" x2=".85" y2="0"><stop stop-color="#9945ff"/><stop offset=".48" stop-color="#20b6ee"/><stop offset="1" stop-color="#14f195"/></linearGradient></defs>
-                    <circle cx="16" cy="16" r="16" fill="#050609"/>
-                    <path d="M9.7 8.3h16l-3.5 3.8h-16zM6.2 14.1h16l3.5 3.8h-16zM9.7 19.9h16l-3.5 3.8h-16z" fill="url(#sol)"/>
-                  </svg>SOL
-                </span>
-              </div>
-              <div class="presets" role="group" aria-label="Preset SOL amounts">
-                <button type="button" data-amount="0.1" aria-pressed="false">0.1</button>
-                <button type="button" data-amount="0.25" aria-pressed="true">0.25</button>
-                <button type="button" data-amount="0.5" aria-pressed="false">0.5</button>
-                <button type="button" data-amount="1" aria-pressed="false">Max</button>
-              </div>
-            </div>
-            <div id="problem" role="alert"></div>
-            <dl class="accounts">
-              <div class="row">
-                <dt><span class="avatar" id="sender-avatar"></span>Sender</dt>
-                <dd><button type="button" data-address="sender" aria-label="Copy sender address"><code id="sender-addr"></code><i data-lucide="copy"></i><i data-lucide="check"></i></button></dd>
-              </div>
-              <div class="row">
-                <dt><span class="avatar" id="recipient-avatar"></span>Recipient</dt>
-                <dd><button type="button" data-address="recipient" aria-label="Copy recipient address"><code id="recipient-addr"></code><i data-lucide="copy"></i><i data-lucide="check"></i></button></dd>
-              </div>
-              <div class="row">
-                <dt><span class="avatar" id="feePayer-avatar"></span>Fee payer</dt>
-                <dd><button type="button" data-address="feePayer" aria-label="Copy fee payer address"><code id="feePayer-addr"></code><i data-lucide="copy"></i><i data-lucide="check"></i></button></dd>
-              </div>
-            </dl>
-            <button class="btn primary" type="submit" id="sign"><i data-lucide="pen-line"></i>Sign &amp; verify</button>
-          </form>
-          <div id="importer" hidden>
-            <label class="dropzone" for="proof-file">
-              <i data-lucide="file-up"></i>
-              <strong id="file-name">Drop a proof here</strong>
-              <span>Latticewake JSON file up to 24 KiB</span>
-              <span class="btn small">Choose file</span>
-              <input type="file" id="proof-file" accept=".json,application/json">
-            </label>
-            <p class="file-info">Check a lab transfer, swap or launch proof locally. Your file stays in this tab.</p>
-          </div>
-        </section>
-
-        <section class="panel results" id="results" aria-labelledby="verification-title" tabindex="-1">
-          <div class="bar">
-            <h2 id="verification-title">Verification</h2>
-            <div class="meter"><span id="count">0 of 2 verified</span><span class="segments" aria-hidden="true"><b></b><b></b></span></div>
-          </div>
-          <div class="status">
-            <div class="art" aria-hidden="true">
-              <svg class="print" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round">
-                <path d="M5 19A20 20 0 0 1 38 9m4 6c1.7 3.5 2 6.6 2 12M4 25l-.5 5"/>
-                <path d="M9 35c.9-3.3 1-6.9 1-11a14 14 0 0 1 28 0c0 5.8-.3 10-1.4 14M14 40c1.9-5 2-11.5 2-16a8 8 0 0 1 1.4-4.6M22 16.3a8 8 0 0 1 10 7.7v4m-.4 5c-.3 3.5-1 7-1.9 9M20 42c.9-2.4 1.3-5.3 1.6-8m.4-6v-4a2 2 0 0 1 4 0c0 6.3-.1 13-2 20"/>
-              </svg>
-              <i data-lucide="check"></i><i data-lucide="x"></i>
-            </div>
-            <div role="status" aria-atomic="true">
-              <h3 id="verdict">Awaiting signatures</h3>
-              <p id="report">Sign a transfer to check both signatures.</p>
-            </div>
-          </div>
-          <div class="checks">
-            <div class="row"><span><i data-lucide="user-round"></i>Sender signature</span><span class="check-state"><i data-lucide="clock-3"></i><i data-lucide="circle-check"></i><i data-lucide="circle-x"></i><span id="sender-status">Pending</span></span></div>
-            <div class="row"><span><i data-lucide="wallet"></i>Fee payer signature</span><span class="check-state"><i data-lucide="clock-3"></i><i data-lucide="circle-check"></i><i data-lucide="circle-x"></i><span id="feePayer-status">Pending</span></span></div>
-          </div>
-          <div id="tools" hidden>
-            <button class="btn small" id="inspect" aria-haspopup="dialog">Details</button>
-            <button class="btn small" id="tamper" aria-pressed="false">Alter fee signature</button>
-            <button class="btn small" id="download"><i data-lucide="download"></i>Save proof</button>
-          </div>
-        </section>
-      </div>
-      <div class="lab-note">
-        <p><i data-lucide="lock-keyhole"></i>Keys stay in this tab. No real SOL moves.</p>
-        <a href="#run"><i data-lucide="terminal"></i>Run locally</a>
-      </div>
-    </section>
-
-    <section id="launchpad" class="page" aria-labelledby="launchpad-title" hidden>
-      <div class="intro">
-        <h1 id="launchpad-title">Launchpad</h1>
-        <p>Create a token on <a href="https://pump.fun" target="_blank" rel="noreferrer">Pump.fun</a> with your Solana wallet.</p>
-      </div>
-      <div class="workbench launch-grid">
-        <section class="panel" aria-label="Coin metadata">
-          <div class="bar">
-            <div class="tabs" role="group" aria-label="Metadata source">
-              <button id="compose-coin" aria-pressed="true">New token</button>
-              <button id="use-cid" aria-pressed="false">Use IPFS</button>
-            </div>
-          </div>
-          <form class="coin-fields" id="coin-form">
-            <div class="split-fields">
-              <label>Name<input id="coin-name" required maxlength="32" autocomplete="off" placeholder="Token name"></label>
-              <label>Ticker<input id="coin-symbol" required maxlength="10" autocomplete="off" placeholder="SYMBOL"></label>
-            </div>
-            <div id="image-cid-row">
-              <label>Image CID<input id="coin-image" maxlength="256" required autocomplete="off" placeholder="bafy… or ipfs://…"></label>
-              <p class="field-note">Upload a public PNG or JPEG to <a href="https://app.pinata.cloud/" target="_blank" rel="noreferrer">Pinata</a> and paste its file CID here.</p>
-            </div>
-            <div id="image-file-row" hidden>
-              <label>Token image<input type="file" id="coin-file" accept="image/jpeg,image/png" disabled></label>
-              <p class="field-note">PNG or JPEG up to 2 MiB. Uploads are public and may persist indefinitely.</p>
-            </div>
-            <label>Description <span>Optional</span><textarea id="coin-description" rows="3" maxlength="1000" placeholder="What is your token about?"></textarea></label>
-            <label>Website <span>Optional</span><input type="url" id="coin-website" maxlength="300" autocomplete="off" placeholder="https://"></label>
-            <button class="btn primary" type="submit" id="export-coin">Download metadata</button>
-            <p id="pin-note" class="field-note">Next, pin the downloaded JSON and load it in the Use IPFS tab. No wallet needed to prepare a file.</p>
-          </form>
-          <form id="cid-form" class="coin-fields" hidden>
-            <label>Metadata CID<input id="metadata-cid" required maxlength="256" autocomplete="off" placeholder="bafy… or ipfs://…"></label>
-            <p class="field-note" id="cid-hint">Paste the CID of a public metadata JSON file with a name, symbol and IPFS image.</p>
-            <button class="btn primary" id="load-coin" type="submit">Load metadata</button>
-            <details>
-              <summary>How to pin your metadata</summary>
-              <p>Upload the JSON as a public file in <a href="https://app.pinata.cloud/" target="_blank" rel="noreferrer">Pinata</a>. Copy the CID from the file list. Use the CID for the JSON file here.</p>
-            </details>
-          </form>
-          <p role="alert" id="coin-error"></p>
-        </section>
-
-        <section class="panel launch-review" tabindex="-1" id="launch-review" aria-labelledby="preview-title">
-          <div class="bar"><h2 id="preview-title">Token preview</h2><span class="network-tag">Solana mainnet</span></div>
-          <div class="coin-preview">
-            <div class="token-icon"><i data-lucide="coins"></i><img id="preview-image" alt="Token artwork" referrerpolicy="no-referrer" hidden></div>
-            <p class="field-note" id="image-warning" role="status" hidden>Image unavailable. Check its CID before launching.</p>
-            <h3 id="preview-name">Your token</h3>
-            <span id="preview-symbol">Ticker</span>
-            <p id="preview-description" hidden></p>
-            <a id="public-json" target="_blank" rel="noreferrer" hidden>View metadata</a>
-          </div>
-          <dl class="launch-stats">
-            <div class="row"><dt>Platform</dt><dd>Pump.fun</dd></div>
-            <div class="row"><dt>Creator &amp; fee payer</dt><dd id="creator">Wallet required</dd></div>
-            <div class="row"><dt>Initial buy</dt><dd>0 SOL</dd></div>
-            <div class="row"><dt>Estimated SOL cost</dt><dd id="launch-cost">After simulation</dd></div>
-          </dl>
-          <div class="launch-controls">
-            <div id="approval" hidden>
-              <p>New mint</p><code id="mint-address"></code>
-              <label class="ack"><input id="accept-mainnet" type="checkbox">I understand this creates a public token and spends real SOL on mainnet.</label>
-            </div>
-            <p id="launch-note" role="status">Load public metadata to review a launch.</p>
-            <button type="button" id="simulate" class="btn primary" disabled>Review launch</button>
-            <button type="button" id="launch" class="btn primary" hidden disabled>Approve in wallet</button>
-            <button type="button" id="cancel-launch" class="action" hidden>Cancel review</button>
-            <div id="receipt" hidden>
-              <p>Mint address</p><code id="receipt-mint"></code>
-              <a id="explorer" target="_blank" rel="noreferrer">Check on Solana Explorer</a>
-              <a id="pump-link" target="_blank" rel="noreferrer" hidden>View on Pump.fun</a>
-              <button type="button" class="action" id="proof-launch" hidden>Save dual approval proof</button>
-              <button type="button" class="action" id="trade-launch" hidden>Open in Swap</button>
-              <button type="button" id="status-check" class="btn small">Refresh status</button>
-              <button type="button" id="another" class="action" hidden>Start another launch</button>
-            </div>
-          </div>
-        </section>
-      </div>
-      <div class="lab-note">
-        <p><i data-lucide="info"></i>Both ML-DSA-44 roles are checked locally. Your wallet signs on Solana.</p>
-        <a href="#faq">Launch FAQ</a>
-      </div>
-    </section>
-
     <section class="page docs" id="protocol" aria-labelledby="protocol-title" hidden>
       <div class="intro"><h1 id="protocol-title">Protocol</h1>
         <p>Two signers approve the same transfer before it can run in LiteSVM.</p>
@@ -350,7 +384,7 @@
             <div class="row"><dt>Solana size limit</dt><dd>1,232 bytes</dd></div>
             <div class="row"><dt>Local execution</dt><dd>LiteSVM</dd></div>
           </dl>
-          <a class="btn primary" href="#lab">Open signing lab</a>
+          <a class="btn primary" href="#lab">Open transactions</a>
         </aside>
       </div>
       <div class="article-grid run" id="run" tabindex="-1">
@@ -384,13 +418,13 @@ npm run verify -- proof.json --execute</code></pre>
       <details><summary>What’s inside a proof file?</summary><p>The JSON includes the amount, addresses, nonce, public keys, and signatures. It contains no private keys. A valid proof shows that those keys signed the transaction. It cannot establish the owners’ identities or prove settlement.</p></details>
       <details><summary>Does the signing lab connect to Solana mainnet?</summary><p>No. Solana validators still use Ed25519. Latticewake adds a check before a local VM executes a test transfer. You can <a href="#run">run the sandbox locally</a> to see the resulting balances.</p></details>
       <details><summary>Where are my signing lab keys and history stored?</summary><p>The signing keys and your last ten proofs live in memory in this tab. Refreshing the page clears both. Choosing <strong>New keys</strong> replaces the current keys. You can still open earlier proofs from History until you clear them or reload the page.</p></details>
-      <a class="btn primary" href="#lab">Open signing lab</a>
+      <a class="btn primary" href="#lab">Open transactions</a>
     </section>
   </main>
 
   <footer>
     <div class="shell row">
-      <a class="brand" href="#swap"><img src="/mark.svg" width="24" height="22" alt="">Latticewake</a>
+      <a class="brand" href="#lab"><img src="/mark.svg" width="24" height="22" alt="">Latticewake</a>
       <div class="foot-links"><a href="#protocol">Protocol</a><a href="#faq">FAQ</a><a href="https://solana.com/docs/core/transactions" target="_blank" rel="noreferrer">Solana docs</a>
         <a href="./latticewake.zip" download>Source ZIP</a>
         <a data-github href="https://github.com/AbraHamAHamster/latticewake" target="_blank" rel="noreferrer">GitHub</a>
@@ -414,7 +448,7 @@ npm run verify -- proof.json --execute</code></pre>
     <div class="dialog-pad"><p>Before a swap or launch, this browser creates two temporary ML-DSA-44 keys. One signs for the sender and one for the fee payer. A Solana memo commits to both public keys.</p>
     <p>Both roles use your wallet. These local checks add a verifiable record. Solana enforces your wallet’s Ed25519 signature. It does not enforce ML-DSA or require a second person.</p>
     <p>Save a proof after submission and check the signed message in the lab. Use Explorer to verify settlement.</p>
-    <a href="#lab" class="btn primary">Open signing lab</a></div>
+    <a href="#lab" class="btn primary">Open transactions</a></div>
   </dialog>
   <dialog id="review-dialog" aria-labelledby="review-title">
     <div class="bar"><h2 id="review-title">Review swap</h2><button class="icon-btn close" aria-label="Cancel swap review"><i data-lucide="x"></i></button></div>
