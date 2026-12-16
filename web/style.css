@@ -103,7 +103,7 @@ nav a:hover, nav a[aria-current] {color: var(--ink)}
 nav a[aria-current]::after {content: ''; position: absolute; bottom: -1px; height: 2px; left: 0; right: 0; background: var(--accent)}
 .header-tools {margin-left: auto; gap: 14px}
 .sandbox {gap: 9px; font-size: .875rem; color: var(--secondary); font-weight: 500}
-.sandbox span {height: 7px; width: 7px; background: var(--accent); border-radius: 100%; box-shadow: 0 0 0 4px var(--tint)}
+.sandbox span:first-child {height: 7px; width: 7px; background: var(--accent); border-radius: 100%; box-shadow: 0 0 0 4px var(--tint)}
 .sandbox::after {content: ''; height: 21px; width: 1px; background: var(--border); margin-left: 14px}
 #theme {color: var(--secondary)}
 .github.small svg {width: 18px; height: 18px}
@@ -357,7 +357,7 @@ dialog .close {margin-right: -9px}
   .brand img {width: 28px; height: auto}
   .sandbox {font-size: .8125rem; margin-right: 9px; gap: 7px}
   .sandbox::after, .github span {display: none}
-  .sandbox span {width: 6px; height: 6px; box-shadow: 0 0 0 3px var(--tint)}
+  .sandbox span:first-child {width: 6px; height: 6px; box-shadow: 0 0 0 3px var(--tint)}
   .github.small {min-width: 36px; padding: 0; border: none; color: var(--secondary)}
   .header-tools .icon-btn {width: 35px}
   main {padding-block: 27px 40px}

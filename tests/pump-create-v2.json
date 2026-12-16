@@ -1,0 +1,75 @@
+{
+  "mint": "mBKqcnGotbsSb5vNrdyhzZ5EhqZdids9QYiTRckvi7v",
+  "creator": "FMUEmtxhU46GzhKF4FW9MLJdQWiLgjiXP9TYRWSrqTpV",
+  "name": "Local coin",
+  "symbol": "TEST",
+  "uri": "https://ipfs.io/ipfs/QmYwAPJzv5CZsnAzt8auVZRnGiVWcEWgD4a6xHRXQkR3dq",
+  "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+  "data": "d6904cec5f8b31b40a0000004c6f63616c20636f696e04000000544553544300000068747470733a2f2f697066732e696f2f697066732f516d597741504a7a7635435a736e417a74386175565a526e47695657634557674434613678485258516b52336471d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da0000000000000000000000",
+  "accounts": [
+    [
+      "mBKqcnGotbsSb5vNrdyhzZ5EhqZdids9QYiTRckvi7v",
+      3
+    ],
+    [
+      "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
+      0
+    ],
+    [
+      "FHZhXxVKrMHG9uHRX7KXRkXMCFGdzukt6hJHj958en1A",
+      1
+    ],
+    [
+      "HsuzzngKYY4QBaDyWUGE1LjYA8jj9rX17q4bJr2zRXRk",
+      1
+    ],
+    [
+      "4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf",
+      0
+    ],
+    [
+      "FMUEmtxhU46GzhKF4FW9MLJdQWiLgjiXP9TYRWSrqTpV",
+      3
+    ],
+    [
+      "11111111111111111111111111111111",
+      0
+    ],
+    [
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      0
+    ],
+    [
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      0
+    ],
+    [
+      "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e",
+      1
+    ],
+    [
+      "13ec7XdrjF3h3YcqBTFDSReRcUFwbCnJaAQspM4j6DDJ",
+      0
+    ],
+    [
+      "BwWK17cbHxwWBKZkUYvzxLcNQ1YVyaFezduWbtm2de6s",
+      1
+    ],
+    [
+      "42n7jQFoahRhRELxKSFQUoTtzCwXxP1rqxVcbfjPX8z9",
+      1
+    ],
+    [
+      "5CCugVCyWCxqMs4eiqPMyDn9rVBrfncF2jzpnYfzaS9L",
+      1
+    ],
+    [
+      "Ce6TQqeHC9p8KetsN6JsjHK7UTZk7nasjjnr7XxXp9F1",
+      0
+    ],
+    [
+      "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      0
+    ]
+  ]
+}

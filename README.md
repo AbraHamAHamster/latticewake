@@ -1,12 +1,20 @@
 # <img src="web/public/mark.svg" width="32" alt=""> Latticewake
 
-**A local Solana VM sandbox where both the sender and the fee payer must sign with ML-DSA-44.**
+**Test ML-DSA-44 signatures in a local Solana VM or launch a token on Pump.fun with a Solana wallet.**
 
-[Live website](https://latticewake.ruddychutney32.chatgpt.site/) · [Open the signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
+[Live website](https://latticewake.ruddychutney32.chatgpt.site/) · [Open the signing lab](https://latticewake.ruddychutney32.chatgpt.site/#lab) · [Pump.fun launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad) · [Protocol notes](docs/protocol.md) · [Tests](tests/transfer.test.ts)
 
-Try signing 0.25 test SOL in the lab, then choose **Alter fee signature**. The sender still passes. The fee payer fails. Restore the signature and choose **Save proof** to try the same transaction in LiteSVM.
+## Pump.fun launchpad
 
-The lab creates new test keys each time you open it. Click any account address to copy it. **History** keeps the last ten signed or imported proofs in this tab until you clear them or reload. Only your light or dark theme preference persists.
+**The [launchpad](https://latticewake.ruddychutney32.chatgpt.site/#launchpad) uses real SOL on Solana mainnet.** It creates a standard SOL-paired token with your wallet as creator and fee payer. There is no initial purchase or extra Latticewake fee. Review estimated network and account costs before signing.
+
+Use **Use IPFS** with a public metadata JSON file CID, or start in **New token** to prepare one. You can pin the image and JSON yourself through Pinata. [Launch instructions and optional hosted uploads](docs/launchpad.md) cover both paths, wallet support, testing and limitations.
+
+## Signing lab
+
+The sandbox requires ML-DSA-44 signatures from both the sender and the fee payer. Try signing 0.25 test SOL in the lab, then choose **Alter fee signature**. The sender still passes. The fee payer fails. Restore the signature and choose **Save proof** to try the same transaction in LiteSVM.
+
+The lab creates new test keys each time you open it. Click any account address to copy it. **History** keeps the last ten signed or imported proofs in this tab until you clear them or reload. The site stores your theme preference locally. A mainnet launch also saves its mint address and signature in the current tab for status checks.
 
 ## Start locally
 
@@ -31,7 +39,7 @@ The demo creates disposable signers, funds local accounts, signs a transfer, che
 | Fee payer | 1,000,000,000 | 999,990,000 | −10,000 |
 | Recipient | 1,000,000 | 251,000,000 | +250,000,000 |
 
-Run the website with `npm run dev`. For a static deployment, run `npm run build` and serve the contents of `dist/` over HTTPS. The browser generates keys, signs and verifies locally. Only the Node.js runner executes transactions in LiteSVM.
+Run the website with `npm run dev`. For a static deployment, run `npm run build` and serve the contents of `dist/` over HTTPS. In the signing lab, the browser generates keys, signs and verifies locally. Only the Node.js runner executes transactions in LiteSVM.
 
 ## Verify the downloaded file
 
@@ -50,7 +58,7 @@ The first command verifies the proof offline. The second also creates a fresh VM
 
 Each signer makes an ML-DSA-44 signature and an Ed25519 signature. Latticewake checks all four before the VM receives the transaction. The ML-DSA-44 proofs stay outside Solana's 1,232-byte wire limit. The 466-byte inner transaction carries two standard Ed25519 signatures and a memo committing to both ML-DSA keys.
 
-This is an unaudited research prototype. It has no RPC connection, wallet integration, real balances, persistent ledger or consensus. It does not change Solana mainnet. Anyone able to bypass the host and submit directly to a standard VM is outside this enforcement model. Never use these disposable keys with real funds.
+This project is unaudited. The signing lab runs offline with disposable balances and no persistent ledger or consensus. It does not change Solana mainnet. Anyone able to bypass the host and submit directly to a standard VM is outside this enforcement model. Never use these disposable keys with real funds.
 
 ## Source map
 
@@ -58,7 +66,10 @@ This is an unaudited research prototype. It has no RPC connection, wallet integr
 |---|---|
 | [src/protocol.ts](src/protocol.ts) | Message construction, key binding, approvals, verification |
 | [src/sandbox.ts](src/sandbox.ts) | Enrollment, replay checks, VM execution, balance deltas |
-| [web/](web/) | Signing interface, vector identity and verification graphic |
+| [src/pump.ts](src/pump.ts) | Pump instruction, simulation, signature checks and submission |
+| [src/metadata.ts](src/metadata.ts) | IPFS files and upload approvals |
+| [server/](server/) | Optional Pinata backend and Worker |
+| [web/](web/) | Signing lab, launchpad and original graphics |
 | [scripts/](scripts/) | Demo, verifier and source packaging |
 | [tests/](tests/) | OpenSSL cross-checks, tampering, actual SVM execution and DOM integration |
 

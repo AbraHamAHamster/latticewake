@@ -1,7 +1,7 @@
 import {
   createIcons, createElement, History, PenLine, UserRound, Wallet, Download, FileUp, Copy,
   RefreshCw, LockKeyhole, Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX,
-  Terminal, ChevronRight,
+  Terminal, ChevronRight, Coins, Info,
 } from 'lucide'
 import {
   approve, assemble, createDraft, createSigner, fingerprint, inspectProof, MAX_FILE,
@@ -10,7 +10,7 @@ import {
 
 createIcons({ icons: {
   History, PenLine, UserRound, Wallet, Download, FileUp, Copy, RefreshCw, LockKeyhole,
-  Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX, Terminal,
+  Menu, X, Sun, Moon, Clock3, Check, CircleCheck, CircleX, Terminal, Coins, Info,
 } })
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -67,7 +67,7 @@ for (const modal of select<HTMLDialogElement>('dialog')) {
 
 function route() {
   const target = window.location.hash.slice(1)
-  const page = target === 'run' || target === 'protocol' ? 'protocol' : target === 'faq' ? 'faq' : 'lab'
+  const page = target === 'run' || target === 'protocol' ? 'protocol' : target === 'faq' ? 'faq' : target === 'launchpad' ? 'launchpad' : 'lab'
   for (const modal of select<HTMLDialogElement>('dialog[open]')) modal.close()
   for (const panel of select('.page')) panel.hidden = panel.id !== page
   for (const link of select<HTMLAnchorElement>('nav a')) {
@@ -75,6 +75,8 @@ function route() {
     else link.removeAttribute('aria-current')
   }
   toggleMenu(false)
+  el('network').classList.toggle('mainnet', page === 'launchpad')
+  put('network-label', page === 'launchpad' ? 'Mainnet' : 'Sandbox')
   document.title = 'Latticewake — ' + (page === 'faq' ? 'FAQ' : el(page + '-title').textContent)
   if (target) {
     const section = el(target === 'run' ? 'run' : 'content')

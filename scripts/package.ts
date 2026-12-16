@@ -5,6 +5,9 @@ import { zipSync } from 'fflate'
 const names = [
   'README.md', 'docs/protocol.md', '.gitignore', 'package.json', 'package-lock.json', 'tsconfig.json',
   'src/protocol.ts', 'src/sandbox.ts', 'scripts/demo.ts', 'scripts/verify.ts', 'scripts/package.ts',
+  'src/pump.ts', 'src/metadata.ts', 'server/index.ts', 'server/pinata.ts', 'scripts/worker.ts',
+  'web/launch.ts', 'web/launch.css', 'docs/launchpad.md', 'tests/pump-create-v2.json',
+  'tests/pump.test.ts', 'tests/launch.test.ts',
   'tests/lab.test.ts', 'tests/transfer.test.ts', 'web/index.html', 'web/style.css', 'web/main.ts',
   'web/public/mark.svg', 'web/public/protocol.svg', 'web/public/verification.svg', 'web/public/latticewake.png', 'web/public/THIRD-PARTY.txt',
 ]

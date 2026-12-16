@@ -10,5 +10,5 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "scripts", "tests", "web/*.ts"]
+  "include": ["src", "scripts", "tests", "web/*.ts", "server"]
 }

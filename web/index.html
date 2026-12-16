@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0d10">
   <title>Latticewake — Signing lab</title>
-  <meta name="description" content="Sign a Solana test transfer and verify ML-DSA-44 signatures for both the sender and fee payer. Runs in your browser with disposable keys.">
-  <meta property="og:title" content="Latticewake — Post-quantum signing for Solana">
-  <meta property="og:description" content="Test both sides of a Solana transfer with ML-DSA-44.">
+  <meta name="description" content="Try ML-DSA-44 authorization in an offline Solana signing lab, or use a wallet to launch a Pump.fun token on mainnet.">
+  <meta property="og:title" content="Latticewake — Signing lab and Pump.fun launchpad">
+  <meta property="og:description" content="Explore ML-DSA-44 in the sandbox or create a token on Solana mainnet with your wallet.">
   <meta property="og:image" content="https://latticewake.ruddychutney32.chatgpt.site/latticewake.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="icon" type="image/svg+xml" href="/mark.svg">
   <script>try { if (localStorage.getItem('latticewake-theme') === 'light') document.documentElement.dataset.theme = 'light' } catch {}</script>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./launch.css">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -22,11 +23,12 @@
       <a class="brand" href="#lab"><img src="/mark.svg" width="34" height="31" alt="">Latticewake</a>
       <nav id="nav" aria-label="Main">
         <a href="#lab" aria-current="page">Signing lab</a>
+        <a href="#launchpad">Launchpad</a>
         <a href="#protocol">Protocol</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="header-tools">
-        <span class="sandbox"><span></span>Sandbox</span>
+        <span class="sandbox" id="network"><span></span><span id="network-label">Sandbox</span></span>
         <button class="icon-btn" type="button" id="theme" aria-label="Use light theme"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
         <a class="btn small github" data-github aria-label="Latticewake on GitHub" href="https://github.com/AbraHamAHamster/latticewake" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.09 1.78 1.2 1.78 1.2 1.03 1.79 2.72 1.27 3.38.97.11-.75.41-1.27.75-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.07 11.07 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg><span>GitHub</span>
@@ -141,6 +143,91 @@
       </div>
     </section>
 
+    <section id="launchpad" class="page" aria-labelledby="launchpad-title" hidden>
+      <div class="intro">
+        <h1 id="launchpad-title">Launchpad</h1>
+        <p>Create a token on <a href="https://pump.fun" target="_blank" rel="noreferrer">Pump.fun</a> with your Solana wallet.</p>
+        <button class="btn small" id="connect" type="button"><i data-lucide="wallet"></i><span id="wallet-label">Connect wallet</span></button>
+      </div>
+      <div class="workbench launch-grid">
+        <section class="panel" aria-label="Coin metadata">
+          <div class="bar">
+            <div class="tabs" role="group" aria-label="Metadata source">
+              <button id="compose-coin" aria-pressed="true">New token</button>
+              <button id="use-cid" aria-pressed="false">Use IPFS</button>
+            </div>
+          </div>
+          <form class="coin-fields" id="coin-form">
+            <div class="split-fields">
+              <label>Name<input id="coin-name" required maxlength="32" autocomplete="off" placeholder="Token name"></label>
+              <label>Ticker<input id="coin-symbol" required maxlength="10" autocomplete="off" placeholder="SYMBOL"></label>
+            </div>
+            <div id="image-cid-row">
+              <label>Image CID<input id="coin-image" maxlength="256" required autocomplete="off" placeholder="bafy… or ipfs://…"></label>
+              <p class="field-note">Upload a public PNG or JPEG to <a href="https://app.pinata.cloud/" target="_blank" rel="noreferrer">Pinata</a> and paste its file CID here.</p>
+            </div>
+            <div id="image-file-row" hidden>
+              <label>Token image<input type="file" id="coin-file" accept="image/jpeg,image/png" disabled></label>
+              <p class="field-note">PNG or JPEG up to 2 MiB. Uploads are public and may persist indefinitely.</p>
+            </div>
+            <label>Description <span>Optional</span><textarea id="coin-description" rows="3" maxlength="1000" placeholder="What is your token about?"></textarea></label>
+            <label>Website <span>Optional</span><input type="url" id="coin-website" maxlength="300" autocomplete="off" placeholder="https://"></label>
+            <button class="btn primary" type="submit" id="export-coin">Download metadata</button>
+            <p id="pin-note" class="field-note">Next, pin the downloaded JSON and load it in the Use IPFS tab. No wallet needed to prepare a file.</p>
+          </form>
+          <form id="cid-form" class="coin-fields" hidden>
+            <label>Metadata CID<input id="metadata-cid" required maxlength="256" autocomplete="off" placeholder="bafy… or ipfs://…"></label>
+            <p class="field-note" id="cid-hint">Paste the CID of a public metadata JSON file with a name, symbol and IPFS image.</p>
+            <button class="btn primary" id="load-coin" type="submit">Load metadata</button>
+            <details>
+              <summary>How to pin your metadata</summary>
+              <p>Upload the JSON as a public file in <a href="https://app.pinata.cloud/" target="_blank" rel="noreferrer">Pinata</a>. Copy the CID from the file list. Use the CID for the JSON file here.</p>
+            </details>
+          </form>
+          <p role="alert" id="coin-error"></p>
+        </section>
+
+        <section class="panel launch-review" tabindex="-1" id="launch-review" aria-labelledby="preview-title">
+          <div class="bar"><h2 id="preview-title">Token preview</h2><span class="network-tag">Solana mainnet</span></div>
+          <div class="coin-preview">
+            <div class="token-icon"><i data-lucide="coins"></i><img id="preview-image" alt="Token artwork" referrerpolicy="no-referrer" hidden></div>
+            <p class="field-note" id="image-warning" role="status" hidden>Image unavailable. Check its CID before launching.</p>
+            <h3 id="preview-name">Your token</h3>
+            <span id="preview-symbol">Ticker</span>
+            <p id="preview-description" hidden></p>
+            <a id="public-json" target="_blank" rel="noreferrer" hidden>View metadata</a>
+          </div>
+          <dl class="launch-stats">
+            <div class="row"><dt>Platform</dt><dd>Pump.fun</dd></div>
+            <div class="row"><dt>Creator &amp; fee payer</dt><dd id="creator">Wallet required</dd></div>
+            <div class="row"><dt>Initial buy</dt><dd>0 SOL</dd></div>
+            <div class="row"><dt>Estimated SOL cost</dt><dd id="launch-cost">After simulation</dd></div>
+          </dl>
+          <div class="launch-controls">
+            <div id="approval" hidden>
+              <p>New mint</p><code id="mint-address"></code>
+              <label class="ack"><input id="accept-mainnet" type="checkbox">I understand this creates a public token and spends real SOL on mainnet.</label>
+            </div>
+            <p id="launch-note" role="status">Load public metadata to review a launch.</p>
+            <button type="button" id="simulate" class="btn primary" disabled>Review launch</button>
+            <button type="button" id="launch" class="btn primary" hidden disabled>Approve in wallet</button>
+            <button type="button" id="cancel-launch" class="action" hidden>Cancel review</button>
+            <div id="receipt" hidden>
+              <p>Mint address</p><code id="receipt-mint"></code>
+              <a id="explorer" target="_blank" rel="noreferrer">Check on Solana Explorer</a>
+              <a id="pump-link" target="_blank" rel="noreferrer" hidden>View on Pump.fun</a>
+              <button type="button" id="status-check" class="btn small">Refresh status</button>
+              <button type="button" id="another" class="action" hidden>Start another launch</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="lab-note">
+        <p><i data-lucide="info"></i>Launches use native Solana signatures. The ML-DSA-44 lab runs separately.</p>
+        <a href="#faq">Launch FAQ</a>
+      </div>
+    </section>
+
     <section class="page docs" id="protocol" aria-labelledby="protocol-title" hidden>
       <div class="intro"><h1 id="protocol-title">Protocol</h1>
         <p>Two signers approve the same transfer before it can run in LiteSVM.</p>
@@ -188,12 +275,14 @@ npm run verify -- proof.json --execute</code></pre>
 
     <section id="faq" class="page docs faq" aria-labelledby="faq-title" hidden>
       <div class="intro"><h1 id="faq-title">Frequently asked questions</h1></div>
-      <details><summary>Do I need a wallet or real SOL?</summary><p>No. The lab generates temporary keys for the sender and fee payer and a disposable recipient address. It signs a test transfer in your browser. Never use these keys for real assets.</p></details>
+      <details><summary>Do I need a wallet for the signing lab?</summary><p>No. The lab generates temporary keys for the sender and fee payer and a disposable recipient address. It signs a test transfer in your browser. Never use these keys for real assets.</p></details>
+      <details><summary>How does a Pump.fun launch work?</summary><p>The <a href="#launchpad">launchpad</a> uses real SOL on mainnet. Prepare public IPFS metadata, connect a Solana Wallet Standard wallet, and simulate the creation. Check the mint, metadata and estimated network and account costs before approving in your wallet. The launch creates a standard SOL-paired Pump.fun token without a purchase or an added platform fee.</p></details>
+      <details><summary>What is shared when I launch?</summary><p>Your wallet address and the token metadata are public. The app reads IPFS files through ipfs.io or Pinata and uses PublicNode for Solana simulation and submission. A launch uses standard Ed25519 signatures. A separate upload approval, when available, allows Pinata to store your file. Never share a recovery phrase or API key.</p></details>
       <details><summary>What does ML-DSA-44 protect?</summary><p>ML-DSA-44 is a digital signature algorithm designed to resist forgery by future quantum computers. It helps detect altered messages or forged approvals. It cannot encrypt a transfer or protect a stolen key. See <a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noreferrer">NIST FIPS 204</a> for the standard.</p></details>
       <details><summary>Why does the fee payer sign separately?</summary><p>Another account can pay fees on the sender’s behalf. A sponsor needs to approve the exact transfer it is paying for. In the lab, choose <strong>Alter fee signature</strong> after signing to see the transfer fail while the sender’s signature stays valid.</p></details>
       <details><summary>What’s inside a proof file?</summary><p>The JSON includes the amount, addresses, nonce, public keys, and signatures. It contains no private keys. A valid proof shows that those keys signed the transaction. It cannot establish the owners’ identities or prove settlement.</p></details>
-      <details><summary>Does the lab connect to Solana mainnet?</summary><p>No. Solana validators still use Ed25519. Latticewake adds a check before a local VM executes a test transfer. You can <a href="#run">run the sandbox locally</a> to see the resulting balances.</p></details>
-      <details><summary>Where are my keys and history stored?</summary><p>The signing keys and your last ten proofs live in memory in this tab. Refreshing the page clears both. Choosing <strong>New keys</strong> replaces the current keys. You can still open earlier proofs from History until you clear them or reload the page.</p></details>
+      <details><summary>Does the signing lab connect to Solana mainnet?</summary><p>No. Solana validators still use Ed25519. Latticewake adds a check before a local VM executes a test transfer. You can <a href="#run">run the sandbox locally</a> to see the resulting balances.</p></details>
+      <details><summary>Where are my signing lab keys and history stored?</summary><p>The signing keys and your last ten proofs live in memory in this tab. Refreshing the page clears both. Choosing <strong>New keys</strong> replaces the current keys. You can still open earlier proofs from History until you clear them or reload the page.</p></details>
       <a class="btn primary" href="#lab">Open signing lab</a>
     </section>
   </main>
@@ -207,6 +296,10 @@ npm run verify -- proof.json --execute</code></pre>
       </div>
     </div>
   </footer>
+  <dialog id="wallet-dialog" aria-labelledby="wallet-title">
+    <div class="bar"><h2 id="wallet-title">Connect a Solana wallet</h2><button class="icon-btn close" aria-label="Close wallet selection"><i data-lucide="x"></i></button></div>
+    <div class="coin-fields" id="wallet-options"></div>
+  </dialog>
   <dialog id="history-dialog" aria-labelledby="history-title">
     <div class="bar"><h2 id="history-title">Session history</h2><button class="icon-btn close" aria-label="Close history"><i data-lucide="x"></i></button></div>
     <div id="empty-history"><i data-lucide="history"></i><h3>No proofs yet</h3><p>Sign a transfer or verify a file to see it here.</p></div>
@@ -220,5 +313,6 @@ npm run verify -- proof.json --execute</code></pre>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript>Enable JavaScript to use the signing lab.</noscript>
   <script type="module" src="./main.ts"></script>
+  <script type="module" src="./launch.ts"></script>
 </body>
 </html>
